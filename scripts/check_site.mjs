@@ -91,4 +91,10 @@ assert.ok(styles.includes('.brand-image img{\n  display:block;\n  width:100%;\n 
 assert.ok(styles.includes('@media(max-width:340px)'),'Compact 320px iPhone support missing');
 assert.ok(html.includes('styles.css?v=20261215-iphone-logo-fit'),'Mobile layout stylesheet cache version missing');
 
+
+// Homepage smile geometry and institutional link regression tests.
+const motion=fs.readFileSync('motion.js','utf8');
+assert.ok(motion.includes('Math.sin(a)*20+8'),'Smile mouth must remain raised within face outline');
+assert.ok(app.includes("url:'https://en.juntendo.ac.jp/'"),'Juntendo should link to its English website');
+
 console.log('FSS static site checks passed.');
