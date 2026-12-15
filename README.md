@@ -8,7 +8,7 @@ A responsive, static, multilingual FSS website. No framework, build step, databa
 - **The concept:** the rationale for spine awareness as a patient-reported outcome, distinguished from pain/disability PROMs.
 - **Questionnaires:** the original English, Italian and Japanese developer-provided PDF version 1.0 (2026), with clickable PDF previews.
 - **News:** dated announcements for the May 2024 ISSLS Clinical Science Research Grant and the 22 May 2025 FSS study protocol, with official links and a locally hosted award photograph.
-- **Publications:** verified original protocol, a clearly labeled 2026 conference abstract, automated *incoming citation* index via OpenAlex, and third-party Altmetric/Dimensions DOI badges.
+- **Publications:** verified original protocol, a clearly labeled 2026 conference abstract, an OpenAlex incoming-citation index with displayed update/coverage status, and consent-controlled third-party Altmetric/Dimensions DOI badges.
 - **The team:** a team overview ordered Luca Ambrosio, Jordy Schol, Gianluca Vadalà and Daisuke Sakai, with individual profiles. Institutions (Campus Bio-Medico, Tokai and Juntendo) appear separately from Scientific Societies & Support (ISSLS funding and AO Spine international outreach/translation support).
 - **Take the FSS:** all 18 questions, English/Italian/Japanese, responsive one-at-a-time interface, N/A selection, progress indicator, CSV export and print summary. No patient responses are transmitted or stored by the website.
 - **For researchers:** study details, citation, translation and implementation cautions.
@@ -21,7 +21,7 @@ The **Official research & studies** section and the **Research citing the FSS** 
 - `app.js` is the presentation list for those studies. Its IDs and survey languages should match the JSON file.
 - `scripts/sync_publications.py` resolves the listed sources in OpenAlex and searches for articles citing **any** indexed source. Results are deduplicated and official papers are not included as their own citing publications.
 - Records without a DOI, including some conference abstracts, are matched only when an OpenAlex result has the same normalized title and year. Unresolved sources are reported as **partial coverage**, not as zero citations.
-- `data/literature.js` is an automatically generated snapshot. The scheduled workflow updates it when `OPENALEX_API_KEY` is configured in GitHub repository Actions secrets. Without an API key, the website attempts a limited live preview instead.
+- `data/literature.js` is an automatically generated snapshot. The scheduled workflow attempts a daily first-page OpenAlex update even without an API key. A free `OPENALEX_API_KEY` GitHub Actions secret is recommended for more reliable refreshes and cursor pagination beyond the first page. The website can also attempt a live preview if no saved snapshot is available. The saved index only shows an update date after a successful sync.
 
 Survey language chips (🇬🇧 English, 🇮🇹 Italian, 🇯🇵 Japanese) label the **languages included in each study**. They do not imply validation status. Add or update the `languages` field in both the official source configuration and presentation data after verifying the publication. The publication search box matches title, author, year, journal, type, and language names or codes.
 
