@@ -384,3 +384,16 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
 /* Contributor portraits: a compact circular headshot, preserving initials for members without photos. */
 .contributor-initials{overflow:hidden;position:relative}
 .contributor-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 35%;border-radius:50%}
+
+
+/* INSTITUTION AND SOCIETY LOGOS: genuine marks replace generic house icons.
+   Use contain so artwork is never stretched or cropped; fall back to a neutral tile. */
+.institution-logo,.society-logo{display:flex;align-items:center;justify-content:center;flex:none;background:#fff;border:1px solid #e1e7f3;border-radius:14px;overflow:hidden}
+.institution-logo{width:68px;height:68px;margin-bottom:23px;padding:6px}
+.society-logo{width:70px;height:70px;padding:6px}
+.institution-logo img,.society-logo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.institution-logo.logo-fallback,.society-logo.logo-fallback{background:#edf2ff}
+.institution-logo.logo-fallback:after,.society-logo.logo-fallback:after{content:"◆";color:var(--blue);font-size:22px}
+.society-head{display:flex;gap:17px;align-items:center;flex-wrap:wrap}
+.society-head .society-role{max-width:calc(100% - 90px)}
+@media(max-width:740px){.institution-logo{width:62px;height:62px}.society-logo{width:64px;height:64px}}
