@@ -5,6 +5,8 @@ on:
     paths:
       - 'index.html'
       - 'app.js'
+      - 'data/official-sources.json'
+      - 'scripts/sync_publications.py'
       - 'motion.js'
       - 'styles.css'
       - 'assets/**'
@@ -27,5 +29,9 @@ jobs:
           node --check motion.js
           node --check data/questionnaires.js
           node --check data/literature.js
+      - name: Check Python citation updater syntax
+        run: python3 -m py_compile scripts/sync_publications.py
+      - name: Validate official publication source JSON
+        run: python3 -m json.tool data/official-sources.json > /dev/null
       - name: Check website HTML references and new pages
         run: node scripts/check_site.mjs
