@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  // DOM HELPERS AND SETTINGS: shortcuts, survey assets, publication metadata and current UI state.
   const $ = selector => document.querySelector(selector);
   const app = $('#app');
   const PDF_DIR = 'assets/questionnaires/';
@@ -10,6 +11,7 @@
   const state = {locale:'en', index:0, answers:{}, finished:false, pubSearch:''};
   let triedLiveCitations = false;
 
+  // TEAM PROFILES: edit names, order, affiliations and biographies displayed on the Team pages.
   const people = [
     {
       id:'luca-ambrosio',name:'Luca Ambrosio',initials:'LA',label:'Questionnaire developer · Co-first author',
@@ -40,19 +42,23 @@
       link:'https://doi.org/10.3389/fsurg.2025.1547829'
     }
   ];
+  // RESEARCH INSTITUTIONS: organizations shown on the collaboration pages.
   const institutions = [
     {name:'Campus Bio-Medico',detail:'University of Rome · Italy',url:'https://www.unicampus.it/en/'},
     {name:'Tokai University',detail:'School of Medicine · Japan',url:'https://www.u-tokai.ac.jp/'},
     {name:'Juntendo University',detail:'Graduate School of Medicine · Japan',url:'https://www.juntendo.ac.jp/english/'}
   ];
+  // SCIENTIFIC SOCIETIES: funding and outreach acknowledgements, kept separate from institutions.
   const societies = [
     {name:'ISSLS',fullName:'International Society for the Study of the Lumbar Spine',role:'Research funder',detail:'Supported the original FSS research through the 2024 Clinical Science Research Grant awarded to Luca Ambrosio and Jordy Schol.',url:'https://www.issls.org/issls-clinical-science-research-grant'},
     {name:'AO Spine',fullName:'AO Spine',role:'International outreach & translation',detail:'A platform helping extend the international reach of the FSS and supporting its dissemination and translation into additional languages.',url:'https://www.aofoundation.org/spine'}
   ];
+  // OFFICIAL PUBLICATIONS: manually curated publications and foundational references.
   const official = [
     {kind:'Original study protocol',title:'The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery',authors:'Ambrosio L, Schol J, Otani Y, et al.',venue:'Frontiers in Surgery',year:'2025',doi:DOI,url:DOI_URL,detail:'Peer-reviewed study protocol · 22 May 2025'},
     {kind:'Conference abstract',title:'The Forgotten Spine Score: Validation of a Novel Patient-Centered Outcome Measure for Lumbar Spine Fusion in Italian and Japanese Patients',authors:'Ambrosio L, Schol J, Otani Y, et al.',venue:'Journal of Spine Research · 17(3):185',year:'2026',doi:'',url:'https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=202602266407722390',detail:'Conference abstract, not a full peer-reviewed validation article'}
   ];
+  // SHARED HTML HELPERS: escape untrusted text and create common reusable page elements.
   function safe(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function external(url){return `href="${safe(url)}" target="_blank" rel="noopener noreferrer"`;}
   function openPath(path){location.hash='#'+path;}
@@ -60,12 +66,14 @@
   function pageHero(tag,title,description){return `<section class="page-hero"><div class="container">${labelTop(tag)}<h1>${title}</h1><p>${description}</p></div></section>`;}
   function partnerStrip(){return `<div class="partner-strip"><div class="container partner-wrap"><div class="partner-title">An international<br>research collaboration</div>${institutions.map(inst=>`<a class="partner-logo" ${external(inst.url)}>${safe(inst.name)}<small>${safe(inst.detail)}</small></a>`).join('')}<a class="partner-logo issls" href="#/team">Societies &amp; support<small>ISSLS · AO Spine</small></a></div></div>`;}
   // The hero mark is a small, sequentially drawn echo of the dots in the FSS logo.
+  // HOMEPAGE LOGO DOTS: creates the small animated visual above the fold.
   function vizMorph(){
     const dots=Array.from({length:20},(_,i)=>`<circle class="hero-morph-particle ${[3,8,13,18].includes(i)?'is-blue':''} ${[5,11,16].includes(i)?'is-bright':''}" data-hero-dot="${i}" style="--i:${i}" cx="220" cy="150" r="${[7,9,11,13,10][i%5]}" />`).join('');
     return `<div class="morph-viz" aria-hidden="true"><svg class="hero-morph-svg" viewBox="0 0 440 320" preserveAspectRatio="xMidYMid meet" focusable="false"><defs><radialGradient id="hero-core-gradient"><stop offset="0%" stop-color="#5c80ff" stop-opacity=".28"/><stop offset="100%" stop-color="#5c80ff" stop-opacity="0"/></radialGradient></defs><circle class="hero-morph-glow" cx="220" cy="160" r="112" fill="url(#hero-core-gradient)"/><g class="hero-morph-axis"><path d="M220 44V276"/><path d="M90 160H350"/></g><g class="hero-morph-rings"><circle cx="220" cy="160" r="82"/><circle cx="220" cy="160" r="124"/></g><g class="hero-morph-particles">${dots}</g></svg></div>`;
   }
   // Each circle is drawn independently and animated by motion.js on scroll.
   // The exact input questionnaires and the rest of the website are unchanged.
+  // HOMEPAGE SCROLL STORY: creates the larger dot scene and its accompanying text.
   function motionStory(){
     const chapters=[
       {step:'01',tag:'THE SIGNAL',title:'The spine is <em>front of mind.</em>',copy:'After lumbar fusion, even familiar activities may draw your attention to your operated spine.'},
@@ -99,6 +107,7 @@
     </section>`;
   }
   function feature(icon,title,text,path,action){return `<article class="feature-card"><div class="feature-icon" aria-hidden="true">${icon}</div><h3>${title}</h3><p>${text}</p><a class="text-link" href="#${path}">${action} <span aria-hidden="true">↗</span></a></article>`;}
+  // HOME PAGE: edit the introduction, landing sections and feature cards here.
   function home(){
     return `<section class="hero"><div class="container hero-grid"><div class="hero-copy">${labelTop('The Forgotten Spine Score')}<h1>When your spine feels <span>forgotten.</span></h1><p class="lead">A new way of understanding recovery after lumbar spine fusion, by asking a simple question: how often do you notice your operated spine in everyday life?</p><div class="actions"><a class="btn btn-primary" href="#/survey">Take the free questionnaire <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#/concept">Explore the concept <span aria-hidden="true">→</span></a></div><div class="hero-caption"><span class="caption-chip"><span class="circle"></span>18 patient-centered questions</span><span class="caption-chip"><span class="circle"></span>3 languages available</span><span class="caption-chip"><span class="circle"></span>3–4 minutes</span></div></div><div class="hero-visual" role="img" aria-label="Animated dots morphing into an S, a spine, a brain and a smiling face"><div class="visual-top"><span>FSS / RESEARCH INITIATIVE</span><span class="visual-pulse"><i></i><i></i><i></i></span></div>${vizMorph()}<div class="visual-tag">Beyond pain.<br><strong>Toward awareness.</strong></div><div class="visual-bottom"><strong>Life, without the<br>constant reminder.</strong><span class="visual-arrow">↗</span></div></div></div></section>
     ${partnerStrip()}
@@ -108,10 +117,12 @@
     <section class="section"><div class="container">${labelTop('Accessible to everyone')}<h2>Your language. Your experience.</h2><div class="number-strip"><div><strong>18</strong><span>Questions covering daily life</span></div><div><strong>03</strong><span>PDF questionnaire languages</span></div><div><strong>04</strong><span>Featured research team members</span></div><div><strong>2024</strong><span>ISSLS Clinical Research Grant</span></div></div><div class="actions"><a href="#/survey" class="btn btn-primary">Try the self-assessment ↗</a><a href="#/team" class="btn btn-ghost">Meet the team →</a></div></div></section>
     <section class="section-sm"><div class="container"><div class="quote-banner">${labelTop('A new perspective on surgical success')}<h2>“What if a successful spine operation is one you can almost forget?”</h2><p>The FSS is being developed to complement existing outcome tools in patients who have undergone lumbar spinal fusion, not to replace clinical evaluation.</p><div class="actions"><a class="btn btn-white" href="#/publications">See the published research ↗</a></div></div></div></section>`;
   }
+  // CONCEPT PAGE: explains what spine awareness means and why the FSS was developed.
   function concept(){return `${pageHero('About the measure','A different question about <span class="blue">recovery.</span>','The Forgotten Spine Score (FSS) is a patient-reported outcome measure designed to evaluate awareness of the fused spine during everyday activities following lumbar spine fusion.')}
   <section class="section"><div class="container two-col"><div>${labelTop('Where the idea comes from')}<h2>From disability to <span class="blue">spine awareness.</span></h2><p class="lead">Inspired by the Forgotten Joint Score, the FSS explores the extent to which a person is conscious of their surgically fused spinal segment during daily life.</p><p>The Oswestry Disability Index (ODI) and other measures remain important for measuring symptoms and function. The FSS addresses a related but distinct question: to what extent can people go through ordinary activities without actively thinking about their operated spine?</p><a ${external(DOI_URL)} class="btn btn-ghost">Read the original study protocol ↗</a></div><div class="abstract-panel"><div class="contrast"><div class="contrast-item"><span>Symptom-centered measures</span><strong>How much pain or limitation remains?</strong></div><div class="contrast-item highlight"><span>The Forgotten Spine Score</span><strong>How naturally does daily life feel after fusion?</strong></div></div></div></div></section>
   <section class="section section-soft"><div class="container"><div class="heading-row"><div>${labelTop('18 items, four activity domains')}<h2>Designed around real life.</h2></div><p>Questions cover experiences from lying down and walking to household tasks, carrying objects and social participation.</p></div><div class="card-grid">${feature('01','Everyday awareness','Lying, sitting, standing, climbing stairs, dressing, walking and transport.','/questionnaires','See the full questionnaire')}${feature('02','Activities and loading','Household activities, bending, standing up and carrying everyday objects.','/questionnaires','See the full questionnaire')}${feature('03','Social participation','Sports, social gatherings, activities involving visible scars and intimacy.','/questionnaires','See the full questionnaire')}</div></div></section>
   <section class="section"><div class="container two-col"><div>${labelTop('Scientific development')}<h2>An international effort.</h2><p class="lead">The FSS protocol was developed through collaboration between teams in Italy and Japan. The initial research focuses on adults following lumbar spine fusion for degenerative disorders.</p><p>English, Italian and Japanese questionnaire versions 1.0 (2026) are available on this website. Translation availability does not, by itself, establish cross-cultural validation or authorize clinical use.</p></div><div class="check-list"><div class="check-line"><span class="check-symbol">✓</span>Questionnaire developed and reported in a peer-reviewed 2025 study protocol.</div><div class="check-line"><span class="check-symbol">✓</span>Research sites at Campus Bio-Medico, Tokai University and Juntendo University.</div><div class="check-line"><span class="check-symbol">✓</span>Research supported in part by the 2024 ISSLS Clinical Research Grant.</div><div class="check-line"><span class="check-symbol">✓</span>Longitudinal responsiveness and broader clinical applications require further evaluation.</div></div></div></section>`;}
+  // QUESTIONNAIRES PAGE: links to downloadable original PDFs and their preview images.
   function questionnaires(){
     const forms=[{code:'EN',name:'English',label:'Original English version',file:'FSS-English-1.0-2026.pdf',preview:'FSS-English-preview.webp'},
                  {code:'IT',name:'Italiano',label:'Italian language version',file:'FSS-Italian-1.0-2026.pdf',preview:'FSS-Italian-preview.webp'},
@@ -120,6 +131,7 @@
     <section class="section"><div class="container"><div class="pdf-grid">${forms.map(f=>`<article class="pdf-card"><div class="pdf-thumb"><img src="${PDF_DIR}${f.preview}" alt="Preview of the ${safe(f.name)} FSS questionnaire" loading="lazy"></div><div class="pdf-body"><span class="lang-code">${f.code}</span><h3>${safe(f.name)}</h3><p>${safe(f.label)} · 18 items · 3–4 minutes</p><div class="pdf-meta"><span class="pdf-status">Version 1.0 · 2026</span><span>PDF · A4</span></div><div class="actions"><a class="btn btn-primary btn-sm" href="${PDF_DIR}${f.file}" download>Download PDF ↓</a><a class="btn btn-ghost btn-sm" href="${PDF_DIR}${f.file}" target="_blank" rel="noopener noreferrer">Preview ↗</a></div></div></article>`).join('')}</div><div class="notice" style="margin-top:32px"><strong>Availability is not the same as validation.</strong> The three language versions are available as developer-provided questionnaires. Formal validation status should be checked against published evidence before research or clinical use. The English form has not been represented here as an independently validated English-language measure.</div></div></section>
     <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Prefer to complete it on screen?')}<h2>Same questionnaire. Simpler experience.</h2><p class="lead">Our free digital self-assessment walks through all 18 questions one at a time, with large answer targets and an exportable summary.</p><a href="#/survey" class="btn btn-primary">Start digital FSS ↗</a></div><div class="abstract-panel"><div class="contrast"><div class="contrast-item"><span>Languages</span><strong>English · Italiano · 日本語</strong></div><div class="contrast-item highlight"><span>Designed for privacy</span><strong>No sign-in. No data collection.</strong></div></div></div></div></section>`;
   }
+  // PUBLICATION IMPACT BADGES: optional Altmetric and Dimensions embeds by DOI.
   function badgeBlock(doi){
     if(!doi) return `<div class="badge-stack"><span class="badge-placeholder">Badges unavailable without a DOI</span></div>`;
     return `<div class="badge-stack" aria-label="Impact badges for DOI ${safe(doi)}"><div><span class="badge-label">Altmetric attention</span><div class="badge-item"><div class="altmetric-embed" data-badge-type="donut" data-doi="${safe(doi)}"></div></div></div><div><span class="badge-label">Dimensions citations</span><div class="badge-item"><span class="__dimensions_badge_embed__" data-doi="${safe(doi)}" data-style="small_rectangle"></span></div></div></div>`;
@@ -128,6 +140,7 @@
     const href=(item.doi && /^10\.\d{4,9}\//.test(item.doi))?`https://doi.org/${encodeURI(item.doi)}`:(item.url||'');
     return `<article class="pub-card"><div class="pub-row"><div class="pub-main"><span class="tag ${item.kind==='Conference abstract'?'outline':''}">${safe(item.kind||'Citing publication')}</span><h3><a ${external(href)}>${safe(item.title||'Untitled publication')} ↗</a></h3><p class="pub-meta"><span>${safe(item.authors||'')}</span><span>· ${safe(item.venue||'Journal not indexed')}</span><span>· ${safe(item.year||'')}</span></p>${item.detail?`<p class="small muted">${safe(item.detail)}</p>`:''}${item.doi?`<a class="pub-doi" ${external(href)}>DOI: ${safe(item.doi)}</a>`:''}</div>${badgeBlock(item.doi)}</div></article>`;
   }
+  // CITATION DATA: adapt OpenAlex records into consistent publication cards.
   function normalizeCiting(work){
     return {kind:'Citing publication',title:work.title||work.display_name||'',authors:work.authors||'',venue:work.venue||'',year:work.year||work.publication_year||'',doi:(work.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//i,''),url:work.url||work.id||'',detail:''};
   }
@@ -142,21 +155,25 @@
       <div class="heading-row" style="margin-top:75px"><div>${labelTop('Growing scientific impact')}<h2>Research citing <span class="blue">the FSS.</span></h2></div><div class="status-line">${citationStatus}</div></div><div class="pub-list">${citingItems.length?citingItems.map(publicationCard).join(''):hasData?`<div class="empty-list"><strong>${state.pubSearch?'No papers match your search.':'No citing records returned yet.'}</strong><p>OpenAlex citation coverage varies by source and indexing date.</p></div>`:`<div class="empty-list"><strong>${literature.status==='loading'?'Checking citation records...':'The scheduled citation feed has not been activated yet.'}</strong><p>The website attempts a live preview when possible. For reliable daily updates, enable the included OpenAlex synchronizer using a GitHub Actions secret.</p><div class="actions" style="justify-content:center"><a class="btn btn-ghost btn-sm" ${external('https://openalex.org/')}>Explore OpenAlex ↗</a></div></div>`}</div>
       <p class="metric-note">Citation discovery: OpenAlex. Attention indicators: Altmetric. Citation badges: Dimensions. Coverage and update times differ across providers. An absent badge does not necessarily mean zero impact.</p></div></div>`;
   }
+  // PUBLICATIONS PAGE: combine official publications and the citing-paper index.
   function publications(){
     return `${pageHero('Research & impact','The evidence, <span class="blue">all in one place.</span>','Explore the original study, related FSS publications and an automatically updated index of articles that cite the FSS protocol. Live impact badges are displayed for publications with a DOI.')}
     <section class="section" style="padding-bottom:16px"><div class="container"><div class="pub-header"><div class="notice dark" style="flex:1">The citation index is sourced from OpenAlex and maintained by an optional daily GitHub Actions workflow. It is not a manually edited bibliography.</div><label class="pub-search"><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Search publications</span><input id="pub-search" type="search" placeholder="Search titles, authors, year..." value="${safe(state.pubSearch)}" aria-label="Search publications"></label></div></div></section><div id="publication-results">${publicationResults()}</div>`;
   }
+  // TEAM PAGE AND PROFILES: generate people cards and individual biographies.
   function teamCard(p){return `<a class="person-card" href="#/team/${safe(p.id)}"><div class="person-avatar" aria-hidden="true"><span>${safe(p.initials)}</span></div><div class="person-body"><div class="role">${safe(p.label)}</div><h3>${safe(p.name)}</h3><p>${safe(p.institution)}</p><span class="text-link">View profile ↗</span></div></a>`;}
   function team(){return `${pageHero('Inventors & research team','The people behind <span class="blue">the FSS.</span>','Developed through a cross-border collaboration between Italy and Japan. Meet the two questionnaire developers and the senior investigators who have helped shape the initiative.')}
     <section class="section"><div class="container"><div class="heading-row"><div>${labelTop('Meet the researchers')}<h2>International by nature.<br><span class="blue">Patient-centered by purpose.</span></h2></div><p>Our founding publication identifies Luca Ambrosio and Jordy Schol as the questionnaire developers and co-first authors, with Gianluca Vadalà and Daisuke Sakai as corresponding senior authors.</p></div><div class="team-grid">${people.map(teamCard).join('')}</div></div></section>
     <section class="section section-soft"><div class="container"><div class="heading-row"><div>${labelTop('Collaborating institutions')}<h2>Research across <span class="blue">Italy and Japan.</span></h2></div><p>Research sites and affiliated institutions identified in the original 2025 FSS protocol.</p></div><div class="card-grid">${institutions.map(inst=>`<article class="feature-card"><div class="feature-icon">⌂</div><h3>${safe(inst.name)}</h3><p>${safe(inst.detail)} · FSS research collaboration</p><a class="text-link" ${external(inst.url)}>Institution website ↗</a></article>`).join('')}</div></div></section>
     <section class="section" id="societies-support"><div class="container"><div class="heading-row"><div>${labelTop('Scientific societies & support')}<h2>Building the reach of <span class="blue">the FSS.</span></h2></div><p>Different forms of support help advance the research and make FSS resources accessible internationally.</p></div><div class="society-grid">${societies.map(org=>`<article class="society-card"><span class="society-role">${safe(org.role)}</span><h3>${safe(org.name)}</h3><p class="society-full">${safe(org.fullName)}</p><p>${safe(org.detail)}</p><a class="text-link" ${external(org.url)}>Explore ${safe(org.name)} ↗</a></article>`).join('')}</div><p class="society-note">Funding, dissemination and translation support are distinct contributions. Listing a society does not imply approval or endorsement of every page or use of this website.</p></div></section>`;}
   function profile(id){const p=people.find(person=>person.id===id);if(!p)return notFound();return `<section class="profile-hero"><div class="container"><p><a href="#/team" class="small" style="color:var(--blue);font-weight:800">← Back to the team</a></p><div class="profile-grid"><div class="profile-avatar"><span>${safe(p.initials)}</span></div><div><span class="role-tag">${safe(p.label)}</span><h1>${safe(p.name)}</h1><p class="profile-institution">${safe(p.institution)}</p><p>${safe(p.bio)}</p><div class="actions"><a class="btn btn-primary" ${external(p.link)}>View published FSS protocol ↗</a><a class="btn btn-ghost" href="#/team">Meet the full team →</a></div></div></div></div></section><section class="section"><div class="container profile-info"><div>${labelTop('Contribution to FSS')}<h2>People, science & patient outcomes.</h2><p class="lead">${safe(p.contribution)}</p><p>The first published FSS study protocol lists the four featured researchers within a broader multi-institutional author team. This page highlights their connection to the FSS, not a complete professional biography.</p></div><div>${labelTop('At a glance')}<div class="related-links" style="margin-top:20px"><a href="#/concept">About the FSS concept ↗</a><a href="#/publications">Explore the publications ↗</a><a href="#/questionnaires">Find the questionnaire ↗</a></div></div></div></section>`;}
+  // FOR RESEARCHERS: scientific-use information and implementation cautions.
   function researchers(){return `${pageHero('For clinicians & researchers','Make the FSS <span class="blue">part of the conversation.</span>','Resources for investigators who want to understand, cite, translate or evaluate the Forgotten Spine Score in their studies.')}
    <section class="section"><div class="container"><div class="research-panel"><div class="content-card"><div class="feature-icon">↧</div><h3>Download official questionnaire files</h3><p>Use the developer-supplied English, Italian and Japanese PDFs. Check applicable permissions, versions and language-specific validation evidence before study implementation.</p><a href="#/questionnaires">Access the files ↗</a></div><div class="content-card"><div class="feature-icon">◎</div><h3>Cite the original FSS study</h3><p>Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. <em>Front Surg.</em> 2025;12:1547829.</p><a ${external(DOI_URL)}>DOI: ${DOI} ↗</a></div><div class="content-card"><div class="feature-icon">↗</div><h3>Follow the FSS literature</h3><p>The publications page distinguishes peer-reviewed work, conference abstracts, and articles citing the founding protocol. The automatic index uses OpenAlex.</p><a href="#/publications">Open the publication library ↗</a></div><div class="content-card"><div class="feature-icon">＋</div><h3>Contribute a translation or study</h3><p>Translation requires conceptual equivalence and appropriate cultural adaptation. New translations and validation studies should be reviewed before being labeled official or validated.</p><a href="#/team">Find the FSS team ↗</a></div></div></div></section>
    <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Digital assessment policy')}<h2>Private by default.</h2><p>The public survey is a self-assessment. It does not transmit answers to a server, create identifiable patient records or provide clinical advice.</p><p>Research data collection requires a separate protocol, appropriate consent, ethics review, secure storage and an approved scoring specification.</p></div><div class="notice"><strong>Scoring safeguard:</strong> The original study protocol and the supplied PDF questionnaires do not themselves establish a complete, published scoring and missing-data specification for this website. The digital form therefore labels its calculated 0–100 figure as an <em>exploratory index</em>, not as a validated official FSS score. No diagnostic thresholds are applied.</div></div></section>`;}
   function notFound(){return `${pageHero('Page not found','We could not find <span class="blue">that page.</span>','The page may have moved or the address may be incorrect.')}<section class="section-sm"><div class="container"><a class="btn btn-primary" href="#/">Return to the homepage →</a></div></section>`;}
 
+  // DIGITAL SURVEY: translations, question navigation, answers and completion progress.
   function getLocale(){return surveyData.locales[state.locale];}
   function surveyProgress(){const answered=Object.keys(state.answers).length;return `<div class="survey-progress"><div class="progress-line"><span>${answered} / ${surveyData.items.length} answered</span><span>${Math.round(answered/surveyData.items.length*100)}%</span></div><div class="progress-track" role="progressbar" aria-label="Questionnaire completion" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="18"><div class="progress-fill" style="width:${answered/surveyData.items.length*100}%"></div></div></div>`;}
   function survey(){
@@ -167,11 +184,13 @@
     const options=loc.choices.map((choice,i)=>`<label class="response-option"><input type="radio" name="fss-response" value="${i}" ${response===i?'checked':''} aria-label="${safe(choice)}"><span>${safe(choice)}</span></label>`).join('');
     return `<section class="container"><div class="survey-shell"><div class="survey-top"><div>${labelTop('Free · private · multilingual')}<h1>${safe(loc.pageTitle)}</h1><p class="survey-intro">${safe(loc.instruction)}</p></div><select id="survey-language" class="survey-language" aria-label="Questionnaire language"><option value="en" ${state.locale==='en'?'selected':''}>English</option><option value="it" ${state.locale==='it'?'selected':''}>Italiano</option><option value="ja" ${state.locale==='ja'?'selected':''}>日本語</option></select></div>${surveyProgress()}<div class="question-box"><div class="q-id">${safe(loc.groupNames[q.group])} · ${safe(q.id)} · ${state.index+1} / 18</div><p class="question-stem">${safe(loc.stems[q.group])}</p><h2 class="question-text" lang="${state.locale}">${safe(q[state.locale])}</h2><fieldset style="border:0;padding:0;margin:0"><legend class="small muted" style="margin-bottom:12px;font-weight:750">${safe(loc.subtitle)}</legend><div class="response-grid">${options}</div></fieldset><div id="survey-error" class="survey-errors" role="alert" aria-live="assertive"></div><div class="survey-controls"><button type="button" class="btn btn-ghost" id="survey-back" ${state.index===0?'disabled':''}>← ${safe(loc.back)}</button><button type="button" class="btn btn-primary" id="survey-next">${safe(state.index===17?loc.finish:loc.next)} →</button></div></div><div class="privacy-line"><span aria-hidden="true">◈</span>${safe(loc.privacy)}</div></div></section>`;
   }
+  // DEMONSTRATION INDEX ONLY: not an officially validated clinical FSS score.
   function getIndex(){const valid=Object.values(state.answers).filter(n=>n>=0&&n<5);return valid.length?Math.round(valid.reduce((total,n)=>total+(4-n)*25,0)/valid.length):null;}
   function summary(){
     const loc=getLocale();const valid=Object.values(state.answers).filter(n=>n>=0&&n<5);const nas=Object.values(state.answers).filter(n=>n===5).length;const index=getIndex();
     return `<section class="container"><div class="survey-shell">${labelTop('Private FSS self-assessment')}<h1 style="font-size:clamp(2rem,4vw,3.3rem);margin:14px 0">${safe(loc.summary)}</h1><p class="lead">${safe(loc.complete)} · ${safe(surveyData.version)}</p><div class="summary-index"><span class="summary-label">${safe(loc.label)} · NOT AN OFFICIAL FSS SCORE</span><div class="summary-number">${index===null?'N/A':index}<span class="unit">${index===null?'':' / 100'}</span></div><p class="small" style="margin:8px 0 0">${safe(loc.higher)}</p><p class="small" style="margin:7px 0 0">${valid.length} answered with frequency · ${nas} N/A</p></div><div class="notice"><strong>Important:</strong> ${safe(loc.caution)} This result is for education and personal reflection only; it is not medical advice.</div><div class="actions"><button class="btn btn-primary" id="export-csv">${safe(loc.save)} ↓</button><button class="btn btn-ghost" id="print-survey">${safe(loc.print)} ↗</button><button class="btn btn-ghost" id="restart-survey">${safe(loc.restart)} ↺</button></div><h2 style="font-size:26px;margin:47px 0 16px">Responses · ${safe(loc.languageName)}</h2><div class="summary-detail"><table class="summary-table"><thead><tr><th>Item</th><th>Question</th><th>Response</th></tr></thead><tbody>${surveyData.items.map(q=>`<tr><td>${safe(q.id)}</td><td lang="${state.locale}">${safe(q[state.locale])}</td><td>${safe(loc.choices[state.answers[q.id]])}</td></tr>`).join('')}</tbody></table></div><p class="privacy-line">◈ ${safe(loc.privacy)}</p></div></section>`;
   }
+  // SURVEY EXPORT: the user's browser generates a CSV file without sending responses to a server.
   function exportCSV(){
     const loc=getLocale();const rows=[['Question ID','Language','Question','Response','Response value (0=never, 4=always; blank=N/A)']];
     surveyData.items.forEach(q=>{const response=state.answers[q.id];rows.push([q.id,state.locale,loc.stems[q.group]+' '+q[state.locale],loc.choices[response],response===5?'':response]);});
@@ -179,6 +198,7 @@
     const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`FSS-self-assessment-${state.locale}-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
+  // OPTIONAL LIVE CITATIONS: try an OpenAlex refresh if the stored snapshot is unavailable.
   async function tryLiveCitations(){
     if (triedLiveCitations || literature.status!=='not_synced') return;
     triedLiveCitations=true;
@@ -213,12 +233,14 @@
     } catch(err){ literature.status='unavailable'; }
     finally {clearTimeout(timeout); if((location.hash||'#/').startsWith('#/publications')){const target=$('#publication-results');if(target)target.innerHTML=publicationResults();loadBadges();}}
   }
+  // THIRD-PARTY BADGES: load publication impact scripts where available.
   function loadBadges(){
     if(!$('.altmetric-embed'))return;
     // Badge vendors initialize on script evaluation. Reload after dynamic page navigation.
     document.querySelectorAll('script[data-fss-badge]').forEach(s=>s.remove());
     ['https://embed.altmetric.com/assets/embed.js','https://integration-badge.dimensions.ai/static/ai/badge.js'].forEach(src=>{const script=document.createElement('script');script.async=true;script.src=src;script.setAttribute('data-fss-badge','');document.body.append(script);});
   }
+  // ROUTER: decides which page to draw from the #/ URL and restarts relevant animations.
   function render(){
     const path=(location.hash.slice(1)||'/').replace(/\/+$/,'')||'/';
     const [route,sub] = path.replace(/^\//,'').split('/');
@@ -241,6 +263,7 @@
     if(route==='publications'){loadBadges();tryLiveCitations();}
     window.scrollTo({top:0,behavior:'auto'});
   }
+  // INTERACTION HANDLERS: buttons, internal navigation, survey choices and exports.
   document.addEventListener('click', e=>{
     if(e.target.closest('#skip-to-content')){e.preventDefault();app.focus();return;}
     if(e.target.closest('#menu-toggle')){const nav=$('#primary-nav');const open=!nav.classList.contains('open');nav.classList.toggle('open',open);$('#menu-toggle').setAttribute('aria-expanded',String(open));return;}
@@ -262,6 +285,7 @@
   document.addEventListener('input',e=>{
     if(e.target.matches('#pub-search')){state.pubSearch=e.target.value;const box=$('#publication-results');if(box){box.innerHTML=publicationResults();loadBadges();}}
   });
+  // INITIALIZATION: redraw after URL changes and render the first page.
   window.addEventListener('hashchange',render);
   if(!window.FSS_QUESTIONS){app.innerHTML='<p>Questionnaire data could not be loaded. Check that data/questionnaires.js is present.</p>';return;}
   render();
