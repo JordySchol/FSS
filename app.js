@@ -297,8 +297,8 @@
       <form id="fss-contact-form" class="contact-form" data-origin="${safe(context)}">
         <label for="contact-recipient">Who would you like to contact?</label>
         <select id="contact-recipient" name="recipient" required>
-          <option value="jordy">Jordy Schol (FSS coordination)</option>
-          <option value="luca">Luca Ambrosio</option>
+          <option value="jordy">Jordy Schol (Japan coordinator)</option>
+          <option value="luca">Luca Ambrosio (Italy coordinator)</option>
           <option value="gianluca">Gianluca Vadalà</option>
           <option value="sakai">Daisuke Sakai</option>
           <option value="all">All four founding researchers</option>
