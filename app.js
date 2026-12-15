@@ -266,15 +266,15 @@
     {name:'Koichi Seto',initials:'KS',detail:'Supporting contributor',linkedin:''}
   ];
   function contributorSection(){
-    return \`<section class="section-sm contributor-section"><div class="container">
-      <div class="heading-row"><div>\${labelTop('With appreciation')}<h2>Contributors <span class="blue">& collaborators.</span></h2></div>
+    return `<section class="section-sm contributor-section"><div class="container">
+      <div class="heading-row"><div>${labelTop('With appreciation')}<h2>Contributors <span class="blue">& collaborators.</span></h2></div>
       <p>We also acknowledge people who have supported the wider FSS initiative. These mentions are distinct from the four founding researcher roles above.</p></div>
-      <div class="contributor-grid">\${contributors.map(p=>\`<article class="contributor-card">
-        <div class="contributor-initials" aria-hidden="true">\${safe(p.initials)}</div>
-        <div class="contributor-copy"><h3>\${safe(p.name)}</h3><span>\${safe(p.detail)}</span></div>
-        \${p.linkedin?\`<a href="\${safe(p.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile for \${safe(p.name)}">LinkedIn ↗</a>\`:''}
-      </article>\`).join('')}</div>
-      </div></section>\`;
+      <div class="contributor-grid">${contributors.map(p=>`<article class="contributor-card">
+        <div class="contributor-initials" aria-hidden="true">${safe(p.initials)}</div>
+        <div class="contributor-copy"><h3>${safe(p.name)}</h3><span>${safe(p.detail)}</span></div>
+        ${p.linkedin?`<a href="${safe(p.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile for ${safe(p.name)}">LinkedIn ↗</a>`:''}
+      </article>`).join('')}</div>
+      </div></section>`;
   }
 
   // SERVERLESS FSS CONTACT: starts a local mail draft, never receives messages.
@@ -287,14 +287,14 @@
     sakai:[100,97,105,115,97,107,97,105,64,105,115,46,105,99,99,46,117,45,116,111,107,97,105,46,97,99,46,106,112]
   };
   function contactBox(context){
-    return \`<section class="section contact-section" id="contact-fss"><div class="container">
+    return `<section class="section contact-section" id="contact-fss"><div class="container">
       <div class="contact-layout"><div class="contact-intro">
-        \${labelTop('Contact the FSS team')}
+        ${labelTop('Contact the FSS team')}
         <h2>Have a question?<br><span class="blue">Let’s collaborate.</span></h2>
         <p>Interested in using, translating or validating the Forgotten Spine Score? Contact the research team about partnerships, permissions or scientific questions.</p>
         <div class="contact-privacy"><strong>Private by design</strong><p>This form prepares an email in your own mail application. It does not submit or store anything on this website. You will review and send the message yourself.</p></div>
       </div>
-      <form id="fss-contact-form" class="contact-form" data-origin="\${safe(context)}">
+      <form id="fss-contact-form" class="contact-form" data-origin="${safe(context)}">
         <label for="contact-recipient">Who would you like to contact?</label>
         <select id="contact-recipient" name="recipient" required>
           <option value="jordy">Jordy Schol (FSS coordination)</option>
@@ -322,7 +322,7 @@
         <p class="contact-explainer">Your email app will open with the message and an [FSS website] subject prefix. Please press Send in your email app to deliver it.</p>
         <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite"></p>
       </form>
-      </div></div></section>\`;
+      </div></div></section>`;
   }
   function team(){return `${pageHero('Inventors & research team','The people behind <span class="blue">the FSS.</span>','Developed through a cross-border collaboration between Italy and Japan. Meet the two questionnaire developers and the senior investigators who have helped shape the initiative.')}
     <section class="section"><div class="container"><div class="heading-row"><div>${labelTop('Meet the researchers')}<h2>International by nature.<br><span class="blue">Patient-centered by purpose.</span></h2></div><p>Our founding publication identifies Luca Ambrosio and Jordy Schol as the questionnaire developers and co-first authors, with Gianluca Vadalà and Daisuke Sakai as corresponding senior authors.</p></div><div class="team-grid">${people.map(teamCard).join('')}</div></div></section>
