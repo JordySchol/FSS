@@ -169,14 +169,19 @@
     const citingItems=filterPubl((literature.works||[]).map(normalizeCiting).filter(w=>w.doi?.toLowerCase()!==DOI.toLowerCase()));
     const last=literature.lastUpdated?new Date(literature.lastUpdated).toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'}):null;
     const hasData=literature.status==='ok' || literature.status==='partial';
-    const citationStatus=hasData?`<span class="status-dot live"></span>Updated ${safe(last||'recently')} · ${safe(literature.totalReported ?? citingItems.length)} records reported by OpenAlex${literature.truncated?' · first page shown':''}`:`<span class="status-dot"></span>${literature.status==='loading'?'Checking the live OpenAlex index...':literature.status==='unavailable'?'Automatic citation data unavailable':'Automatic index not yet synchronized'}`;
+    const sourceCoverage=Array.isArray(literature.sourceCoverage)?literature.sourceCoverage:[];
+    const indexedSources=sourceCoverage.filter(src=>src.indexed).length;
+    const coverageText=sourceCoverage.length?` · ${indexedSources}/${official.length} official sources indexed`:'';
+    const citationStatus=hasData?`<span class="status-dot live"></span>Updated ${safe(last||'recently')} · ${safe(literature.totalReported ?? citingItems.length)} unique citation records reported by OpenAlex${coverageText}${literature.truncated?' · first page shown':''}`:`<span class="status-dot"></span>${literature.status==='loading'?'Checking citations to all official publications...':literature.status==='unavailable'?'Automatic citation data unavailable':'Automatic index not yet synchronized'}`;
+    const coverageNotice=sourceCoverage.some(src=>!src.indexed)?`<p class="metric-note"><strong>Coverage note:</strong> Some official outputs could not be matched to OpenAlex (including abstracts without a DOI). Only indexed sources can contribute to the citation list. ${safe(sourceCoverage.filter(src=>!src.indexed).map(src=>src.title).join('; '))}.</p>`:'';
+
     return `<div class="section-sm" style="padding-top:0"><div class="container"><div class="heading-row"><div>${labelTop('Primary publications')}<h2>Official research <span class="blue">& studies.</span></h2></div><p>Confirmed FSS protocol and research outputs. Conference abstracts are labeled separately from full peer-reviewed articles.</p></div><div class="pub-list">${officialItems.length?officialItems.map(publicationCard).join(''):'<div class="empty-list">No official publications match your search.</div>'}</div>
       <div class="heading-row" style="margin-top:75px"><div>${labelTop('Growing scientific impact')}<h2>Research citing <span class="blue">the FSS.</span></h2></div><div class="status-line">${citationStatus}</div></div><div class="pub-list">${citingItems.length?citingItems.map(publicationCard).join(''):hasData?`<div class="empty-list"><strong>${state.pubSearch?'No papers match your search.':'No citing records returned yet.'}</strong><p>OpenAlex citation coverage varies by source and indexing date.</p></div>`:`<div class="empty-list"><strong>${literature.status==='loading'?'Checking citation records...':'The scheduled citation feed has not been activated yet.'}</strong><p>The website attempts a live preview when possible. For reliable daily updates, enable the included OpenAlex synchronizer using a GitHub Actions secret.</p><div class="actions" style="justify-content:center"><a class="btn btn-ghost btn-sm" ${external('https://openalex.org/')}>Explore OpenAlex ↗</a></div></div>`}</div>
-      <p class="metric-note">Citation discovery: OpenAlex. Attention indicators: Altmetric. Citation badges: Dimensions. Coverage and update times differ across providers. An absent badge does not necessarily mean zero impact.</p></div></div>`;
+      ${coverageNotice}<p class="metric-note">Citation discovery includes all official research outputs that OpenAlex can match. The list is deduplicated and excludes official papers themselves. Attention indicators: Altmetric. Citation badges: Dimensions. Coverage and update times differ across providers. An absent badge does not necessarily mean zero impact.</p></div></div>`;
   }
   // PUBLICATIONS PAGE: combine official publications and the citing-paper index.
   function publications(){
-    return `${pageHero('Research & impact','The evidence, <span class="blue">all in one place.</span>','Explore the original study, related FSS publications and an automatically updated index of articles that cite the FSS protocol. Live impact badges are displayed for publications with a DOI.')}
+    return `${pageHero('Research & impact','The evidence, <span class="blue">all in one place.</span>','Explore the original study, related FSS publications and an automatically updated index of articles citing all indexed official FSS studies. Live impact badges are displayed for publications with a DOI.')}
     <section class="section" style="padding-bottom:16px"><div class="container"><div class="pub-header"><div class="notice dark" style="flex:1">The citation index is sourced from OpenAlex and maintained by an optional daily GitHub Actions workflow. It is not a manually edited bibliography.</div><label class="pub-search"><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Search publications</span><input id="pub-search" type="search" placeholder="Search title, author, year or language..." value="${safe(state.pubSearch)}" aria-label="Search publications by title, author, year or survey language"></label></div></div></section><div id="publication-results">${publicationResults()}</div>`;
   }
 
@@ -260,7 +265,7 @@
   function profile(id){const p=people.find(person=>person.id===id);if(!p)return notFound();return `<section class="profile-hero"><div class="container"><p><a href="#/team" class="small" style="color:var(--blue);font-weight:800">← Back to the team</a></p><div class="profile-grid"><div class="profile-avatar"><span>${safe(p.initials)}</span><img class="team-photo ${p.photoFlip?'team-photo-flip':''}" src="${safe(p.photo)}" alt="Portrait of ${safe(p.name)}" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:2;display:block;${p.photoFlip?'transform:scaleX(-1);':''}" onerror="this.remove()"></div><div><span class="role-tag">${safe(p.label)}</span><h1>${safe(p.name)}</h1><p class="profile-institution">${safe(p.institution)}</p><p>${safe(p.bio)}</p><div class="actions"><a class="btn btn-primary" ${external(p.link)}>View published FSS protocol ↗</a><a class="btn btn-ghost" href="${safe(p.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a class="btn btn-ghost" href="${safe(p.researchGate)}" target="_blank" rel="noopener noreferrer">ResearchGate ↗</a><a class="btn btn-ghost" href="#/team">Meet the full team →</a></div></div></div></div></section><section class="section"><div class="container profile-info"><div>${labelTop('Contribution to FSS')}<h2>People, science & patient outcomes.</h2><p class="lead">${safe(p.contribution)}</p><p>The first published FSS study protocol lists the four featured researchers within a broader multi-institutional author team. This page highlights their connection to the FSS, not a complete professional biography.</p></div><div>${labelTop('At a glance')}<div class="related-links" style="margin-top:20px"><a href="#/concept">About the FSS concept ↗</a><a href="#/publications">Explore the publications ↗</a><a href="#/questionnaires">Find the questionnaire ↗</a></div></div></div></section>`;}
   // FOR RESEARCHERS: scientific-use information and implementation cautions.
   function researchers(){return `${pageHero('For clinicians & researchers','Make the FSS <span class="blue">part of the conversation.</span>','Resources for investigators who want to understand, cite, translate or evaluate the Forgotten Spine Score in their studies.')}
-   <section class="section"><div class="container"><div class="research-panel"><div class="content-card"><div class="feature-icon">↧</div><h3>Download official questionnaire files</h3><p>Use the developer-supplied English, Italian and Japanese PDFs. Check applicable permissions, versions and language-specific validation evidence before study implementation.</p><a href="#/questionnaires">Access the files ↗</a></div><div class="content-card"><div class="feature-icon">◎</div><h3>Cite the original FSS study</h3><p>Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. <em>Front Surg.</em> 2025;12:1547829.</p><a ${external(DOI_URL)}>DOI: ${DOI} ↗</a></div><div class="content-card"><div class="feature-icon">↗</div><h3>Follow the FSS literature</h3><p>The publications page distinguishes peer-reviewed work, conference abstracts, and articles citing the founding protocol. The automatic index uses OpenAlex.</p><a href="#/publications">Open the publication library ↗</a></div><div class="content-card"><div class="feature-icon">＋</div><h3>Contribute a translation or study</h3><p>Translation requires conceptual equivalence and appropriate cultural adaptation. New translations and validation studies should be reviewed before being labeled official or validated.</p><a href="#/team">Find the FSS team ↗</a></div></div></div></section>
+   <section class="section"><div class="container"><div class="research-panel"><div class="content-card"><div class="feature-icon">↧</div><h3>Download official questionnaire files</h3><p>Use the developer-supplied English, Italian and Japanese PDFs. Check applicable permissions, versions and language-specific validation evidence before study implementation.</p><a href="#/questionnaires">Access the files ↗</a></div><div class="content-card"><div class="feature-icon">◎</div><h3>Cite the original FSS study</h3><p>Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. <em>Front Surg.</em> 2025;12:1547829.</p><a ${external(DOI_URL)}>DOI: ${DOI} ↗</a></div><div class="content-card"><div class="feature-icon">↗</div><h3>Follow the FSS literature</h3><p>The publications page distinguishes peer-reviewed work, conference abstracts, and articles citing official FSS publications. The automatic index uses OpenAlex.</p><a href="#/publications">Open the publication library ↗</a></div><div class="content-card"><div class="feature-icon">＋</div><h3>Contribute a translation or study</h3><p>Translation requires conceptual equivalence and appropriate cultural adaptation. New translations and validation studies should be reviewed before being labeled official or validated.</p><a href="#/team">Find the FSS team ↗</a></div></div></div></section>
    <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Digital assessment policy')}<h2>Private by default.</h2><p>The public survey is a self-assessment. It does not transmit answers to a server, create identifiable patient records or provide clinical advice.</p><p>Research data collection requires a separate protocol, appropriate consent, ethics review, secure storage and an approved scoring specification.</p></div><div class="notice"><strong>Scoring safeguard:</strong> The original study protocol and the supplied PDF questionnaires do not themselves establish a complete, published scoring and missing-data specification for this website. The digital form therefore labels its calculated 0–100 figure as an <em>exploratory index</em>, not as a validated official FSS score. No diagnostic thresholds are applied.</div></div></section>`;}
   function notFound(){return `${pageHero('Page not found','We could not find <span class="blue">that page.</span>','The page may have moved or the address may be incorrect.')}<section class="section-sm"><div class="container"><a class="btn btn-primary" href="#/">Return to the homepage →</a></div></section>`;}
 
@@ -290,39 +295,87 @@
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`FSS-self-assessment-${state.locale}-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
   // OPTIONAL LIVE CITATIONS: try an OpenAlex refresh if the stored snapshot is unavailable.
+  // LIVE CITATION PREVIEW: consult every official publication as an incoming-citation source.
+  // The scheduled Python index is authoritative; this keyless browser lookup is a fallback.
+  // Conference abstracts without a DOI are resolved conservatively by exact title and year.
   async function tryLiveCitations(){
-    if (triedLiveCitations || literature.status!=='not_synced') return;
+    if(triedLiveCitations || literature.status!=='not_synced')return;
     triedLiveCitations=true;
     literature.status='loading';
-    const box=$('#publication-results'); if(box)box.innerHTML=publicationResults();
+    const box=$('#publication-results');if(box)box.innerHTML=publicationResults();
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),9000);
-    try {
-      // Keyless requests are a best-effort preview only. Production uses the daily
-      // GitHub Actions snapshot with a secret API key and higher API limits.
-      const base=await fetch(`https://api.openalex.org/works/doi:${DOI}`,{signal:controller.signal});
-      if(!base.ok) throw new Error('OpenAlex DOI lookup unavailable');
-      const source=await base.json();
-      const id=(source.id||'').split('/').pop();
-      if(!/^W[0-9]+$/.test(id))throw new Error('FSS DOI not indexed');
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+      const getJson=async url=>{
+        const response=await fetch(url,{signal:controller.signal});
+        if(!response.ok)throw new Error('OpenAlex request unavailable');
+        return response.json();
+      };
+      const normalizeTitle=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+        .toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const findSource=async item=>{
+        const result={id:item.id,title:item.title,indexed:false,openalexId:null};
+        try{
+          let record;
+          if(item.doi){
+            record=await getJson('https://api.openalex.org/works/doi:'+encodeURIComponent(item.doi));
+          }else{
+            const u=new URL('https://api.openalex.org/works');
+            u.searchParams.set('search',item.title);
+            u.searchParams.set('filter','publication_year:'+item.year);
+            u.searchParams.set('per_page','25');
+            const data=await getJson(u.toString());
+            record=(data.results||[]).find(w=>Number(w.publication_year)===Number(item.year)
+              && normalizeTitle(w.display_name)===normalizeTitle(item.title));
+          }
+          const id=(record?.id||'').split('/').pop();
+          if(/^W[0-9]+$/.test(id)){result.indexed=true;result.openalexId=id;}
+        }catch(_err){/* A missing source must not prevent querying the others. */}
+        return result;
+      };
+      const coverage=await Promise.all(official.map(findSource));
+      const ids=[...new Set(coverage.filter(s=>s.indexed).map(s=>s.openalexId))];
+      if(!ids.length)throw new Error('No official FSS work was resolved');
       const query=new URL('https://api.openalex.org/works');
-      query.searchParams.set('filter','cites:'+id);
+      query.searchParams.set('filter','cites:'+ids.join('|'));
       query.searchParams.set('sort','publication_date:desc');
       query.searchParams.set('per_page','100');
-      const response=await fetch(query.toString(),{signal:controller.signal});
-      if(!response.ok)throw new Error('OpenAlex citation lookup unavailable');
-      const payload=await response.json();
-      const works=(payload.results||[]).map(w=>({
-        title:w.display_name||'',authors:(w.authorships||[]).slice(0,5).map(a=>a.author?.display_name).filter(Boolean).join(', ')+(w.authorships?.length>5?' et al.':''),
+      query.searchParams.set('select','id,display_name,publication_year,publication_date,doi,authorships,primary_location,referenced_works');
+      const payload=await getJson(query.toString());
+      const excludeIds=new Set(ids);
+      const excludeDois=new Set(official.map(w=>w.doi?.toLowerCase()).filter(Boolean));
+      const seen=new Set();
+      const works=(payload.results||[]).filter(w=>{
+        const id=(w.id||'').split('/').pop();
+        const doi=(w.doi||'').replace(/^https?:\/\/(dx\.)?doi.org\//i,'').toLowerCase();
+        const key=doi||id;
+        if(!key||seen.has(key)||excludeIds.has(id)||excludeDois.has(doi))return false;
+        seen.add(key);
+        return true;
+      }).map(w=>({
+        title:w.display_name||'',
+        authors:(w.authorships||[]).slice(0,5).map(a=>a.author?.display_name).filter(Boolean).join(', ')+(w.authorships?.length>5?' et al.':''),
         year:w.publication_year||'',venue:w.primary_location?.source?.display_name||'',
-        doi:(w.doi||'').replace(/^https?:\/\/doi.org\//,''),url:w.doi||w.id||'',
-        publication_date:w.publication_date||''
+        doi:(w.doi||'').replace(/^https?:\/\/(dx\.)?doi.org\//i,''),
+        url:w.doi||w.id||'',publication_date:w.publication_date||'',
+        citesOfficial:coverage.filter(s=>s.indexed && (w.referenced_works||[]).some(ref=>ref.endsWith('/'+s.openalexId))).map(s=>s.id)
       }));
-      literature.works=works;literature.status='ok';literature.lastUpdated=new Date().toISOString();
+      literature.works=works;
+      literature.status=coverage.some(s=>!s.indexed)?'partial':'ok';
+      literature.sourceIds=official.map(s=>s.id);
+      literature.sourceCoverage=coverage;
+      literature.lastUpdated=new Date().toISOString();
       literature.totalReported=payload.meta?.count??works.length;
       literature.truncated=literature.totalReported>works.length;
-    } catch(err){ literature.status='unavailable'; }
-    finally {clearTimeout(timeout); if((location.hash||'#/').startsWith('#/publications')){const target=$('#publication-results');if(target)target.innerHTML=publicationResults();loadBadges();}}
+    }catch(err){literature.status='unavailable';}
+    finally{
+      clearTimeout(timeout);
+      if((location.hash||'#/').startsWith('#/publications')){
+        const target=$('#publication-results');
+        if(target)target.innerHTML=publicationResults();
+        loadBadges();
+      }
+    }
   }
   // THIRD-PARTY BADGES: load publication impact scripts where available.
   function loadBadges(){
