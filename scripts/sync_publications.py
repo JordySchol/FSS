@@ -1,28 +1,30 @@
 #!/usr/bin/env python3
-"""Update the FSS citing-publications snapshot from OpenAlex.
+"""Update FSS citing publications from ALL official FSS research outputs.
 
-Run locally with an environment variable:
-    OPENALEX_API_KEY=... python3 scripts/sync_publications.py
+The curated source list lives in data/official-sources.json. Sources without
+a DOI are matched conservatively by exact title and publication year. If a
+source is not indexed, the output explicitly reports its missing coverage.
 
-No keys are written to the published website. Works are discovered by an
-incoming citation to the original 2025 FSS protocol, NOT by title searches.
-This avoids including unrelated 'forgotten spine' publications.
+OPENALEX_API_KEY=... python3 scripts/sync_publications.py
+No credentials are written into the public website.
 """
 from __future__ import annotations
+
 import json
 import os
+import re
 import sys
 import time
-from pathlib import Path
+import unicodedata
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
 
-# CONFIGURATION: where to write the generated publication data and which DOI to track.
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'data' / 'literature.js'
-BASE_DOI = '10.3389/fsurg.2025.1547829'
+SOURCES = ROOT / 'data' / 'official-sources.json'
 API_ROOT = 'https://api.openalex.org'
 MAX_PAGES = 10
 API_KEY = os.environ.get('OPENALEX_API_KEY', '').strip()
@@ -35,8 +37,11 @@ def get_json(path: str, params: dict | None = None) -> dict:
     url = API_ROOT + path + ('?' + urlencode(query) if query else '')
     for attempt in range(3):
         try:
-            req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'FSS-publication-index/0.2'})
-            with urlopen(req, timeout=20) as response:
+            req = Request(url, headers={
+                'Accept': 'application/json',
+                'User-Agent': 'FSS-publication-index/0.3',
+            })
+            with urlopen(req, timeout=25) as response:
                 return json.load(response)
         except HTTPError as exc:
             if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
@@ -51,13 +56,52 @@ def get_json(path: str, params: dict | None = None) -> dict:
     raise RuntimeError('OpenAlex request failed')
 
 
+def normalize_title(value: str) -> str:
+    """Compare source titles strictly despite punctuation or diacritics."""
+    value = unicodedata.normalize('NFKD', value or '')
+    value = ''.join(ch for ch in value if not unicodedata.combining(ch))
+    return re.sub(r'[^a-z0-9]+', ' ', value.lower()).strip()
+
+
+def work_id(work: dict) -> str:
+    identifier = str(work.get('id') or '').rsplit('/', 1)[-1]
+    return identifier if re.fullmatch(r'W\d+', identifier) else ''
+
+
+def resolve_source(source: dict) -> str:
+    """DOI wins; non-DOI sources must match the complete title AND year."""
+    provided = str(source.get('openalexId') or '').rsplit('/', 1)[-1]
+    if re.fullmatch(r'W\d+', provided):
+        return work_id(get_json('/works/' + provided))
+    doi = (source.get('doi') or '').strip()
+    if doi:
+        return work_id(get_json('/works/doi:' + quote(doi, safe='')))
+
+    title = (source.get('title') or '').strip()
+    year = source.get('year')
+    if not title or not year:
+        return ''
+    response = get_json('/works', {
+        'search': title,
+        'filter': 'publication_year:' + str(year),
+        'per_page': 25,
+        'select': 'id,display_name,publication_year',
+    })
+    expected = normalize_title(title)
+    for candidate in response.get('results') or []:
+        if (candidate.get('publication_year') == year
+                and normalize_title(candidate.get('display_name')) == expected):
+            return work_id(candidate)
+    return ''
+
+
 def normalize_work(work: dict) -> dict:
     authorships = work.get('authorships') or []
     names = [a.get('author', {}).get('display_name', '').strip() for a in authorships]
     names = [name for name in names if name]
     authors = ', '.join(names[:5]) + (' et al.' if len(names) > 5 else '')
     source = ((work.get('primary_location') or {}).get('source') or {}).get('display_name') or ''
-    doi = (work.get('doi') or '').removeprefix('https://doi.org/').removeprefix('http://doi.org/')
+    doi = re.sub(r'^https?://(dx\.)?doi\.org/', '', work.get('doi') or '', flags=re.I)
     return {
         'title': work.get('display_name') or 'Untitled publication',
         'authors': authors,
@@ -70,57 +114,99 @@ def normalize_work(work: dict) -> dict:
     }
 
 
-# MAIN ENTRY POINT: fetch and normalize citing works; keep the previous snapshot on failure.
 def main() -> int:
     if not API_KEY:
-        print('OPENALEX_API_KEY is not set. Existing snapshot retained. See README.md.')
+        print('OPENALEX_API_KEY is not set. Existing snapshot retained.')
         return 0
-    print('Resolving source DOI with OpenAlex...', flush=True)
-    original = get_json('/works/doi:' + quote(BASE_DOI, safe=''))
-    work_id = (original.get('id') or '').rsplit('/', 1)[-1]
-    if not work_id.startswith('W'):
-        raise RuntimeError('Could not resolve the founding FSS work in OpenAlex')
-    print('Fetching citing works for', work_id, flush=True)
+
+    config = json.loads(SOURCES.read_text(encoding='utf-8'))
+    sources = config['sources']
+    if not sources or len({s['id'] for s in sources}) != len(sources):
+        raise ValueError('Official source list must be nonempty and have unique IDs')
+
+    resolved = {}
+    coverage = []
+    for source in sources:
+        resolved_id = ''
+        issue = ''
+        try:
+            resolved_id = resolve_source(source)
+            if not resolved_id:
+                issue = 'Not found in OpenAlex by DOI or exact title and year'
+        except Exception as exc:
+            issue = f'Lookup failed: {exc}'
+        coverage.append({
+            'id': source['id'],
+            'title': source['title'],
+            'languages': source.get('languages', []),
+            'openalexId': resolved_id or None,
+            'indexed': bool(resolved_id),
+            'note': issue,
+        })
+        if resolved_id:
+            resolved[source['id']] = resolved_id
+
+    if not resolved:
+        raise RuntimeError('None of the official publications could be resolved; retaining old snapshot')
+
+    # OpenAlex OR semantics: cites:W123|W456. One query, no double counting.
+    ids = list(dict.fromkeys(resolved.values()))
     result = []
     seen = set()
     cursor = '*'
     total = None
+    source_work_ids = set(ids)
+    official_dois = {str(s.get('doi') or '').lower() for s in sources if s.get('doi')}
     for page in range(MAX_PAGES):
         response = get_json('/works', {
-            'filter': 'cites:' + work_id,
+            'filter': 'cites:' + '|'.join(ids),
             'sort': 'publication_date:desc',
             'per_page': 100,
             'cursor': cursor,
-            'select': 'id,display_name,publication_year,publication_date,doi,authorships,primary_location',
+            'select': 'id,display_name,publication_year,publication_date,doi,authorships,primary_location,referenced_works',
         })
         total = (response.get('meta') or {}).get('count')
         works = response.get('results') or []
         for work in works:
             normalized = normalize_work(work)
-            key = normalized['doi'].lower() or normalized['openalex_id']
-            if key and key not in seen and normalized['doi'].lower() != BASE_DOI:
-                result.append(normalized)
-                seen.add(key)
+            wid = work_id(work)
+            key = normalized['doi'].lower() or wid
+            if not key or key in seen or wid in source_work_ids or normalized['doi'].lower() in official_dois:
+                continue
+            seen.add(key)
+            # Record the sources actually cited, without claiming the citing
+            # article used or validated any language of the source survey.
+            references = {
+                str(ref).rsplit('/', 1)[-1] for ref in work.get('referenced_works') or []
+            }
+            normalized['citesOfficial'] = [
+                sid for sid, source_id in resolved.items() if source_id in references
+            ]
+            result.append(normalized)
         cursor = (response.get('meta') or {}).get('next_cursor')
         if not cursor or not works:
             break
-        if page + 1 >= MAX_PAGES:
-            break
-    result.sort(key=lambda work: work.get('publication_date', ''), reverse=True)
-    data = {
+
+    result.sort(key=lambda item: item.get('publication_date', ''), reverse=True)
+    unresolved = [c for c in coverage if not c['indexed']]
+    payload = {
         'source': 'OpenAlex',
-        'baseDoi': BASE_DOI,
+        'baseDoi': sources[0].get('doi') or '',
+        'sourceIds': [s['id'] for s in sources],
+        'sourceCoverage': coverage,
         'lastUpdated': datetime.now(timezone.utc).isoformat(),
-        'status': 'ok',
+        'status': 'partial' if unresolved else 'ok',
         'totalReported': total,
         'truncated': bool(total is not None and total > len(result)),
         'works': result,
     }
-    content = '/* AUTO-GENERATED. Do not edit manually. */\nwindow.FSS_LITERATURE = ' + json.dumps(data, indent=2, ensure_ascii=False) + ';\n'
+    content = '/* AUTO-GENERATED. Do not edit manually. */\nwindow.FSS_LITERATURE = ' + json.dumps(payload, indent=2, ensure_ascii=False) + ';\n'
     temporary = OUTPUT.with_suffix('.tmp')
     temporary.write_text(content, encoding='utf-8')
     temporary.replace(OUTPUT)
-    print(f'Updated {OUTPUT}: {len(result)} citing works (reported: {total})')
+    print(f'Updated {OUTPUT}: {len(result)} unique citing works across {len(resolved)}/{len(sources)} sources')
+    if unresolved:
+        print('Source coverage incomplete:', ', '.join(s['id'] for s in unresolved))
     return 0
 
 
