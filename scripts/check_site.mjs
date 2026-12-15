@@ -21,6 +21,11 @@ assert.ok(app.includes("id:'issls-grant-2024'"),'Grant announcement missing');
 assert.ok(app.includes("id:'protocol-2025'"),'Protocol announcement missing');
 assert.ok(exists('assets/news/issls-clinical-grant-2024.webp'),'News photo missing');
 assert.ok(styles.includes('.news-grid'),'News styling missing');
+assert.ok(app.includes("window.__dimensions_embed.addBadges()"),'Dynamic Dimensions badge refresh missing');
+assert.ok(app.includes("window._altmetric_embed_init("),'Dynamic Altmetric badge refresh missing');
+assert.ok(!app.includes("querySelectorAll('script[data-fss-badge]').forEach"),'Do not repeatedly remove badge scripts');
+assert.ok(app.includes('data-style="small_circle"'),'Circular Dimensions style missing');
+
 assert.ok(app.includes("when:'May 2025'"),'News dates should display month and year only');
 assert.ok(app.includes("when:'May 2024'"),'Grant date should display month and year only');
 for(const collaborator of ['Elisabetta de Rinaldis','Shota Tamagawa','Koichi Seto']){
