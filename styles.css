@@ -183,3 +183,5 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
  .motion-bottom{margin-top:30px}
 }
 @media(prefers-reduced-motion:reduce) and (max-width:740px){.motion-pin{padding-top:35px}.motion-layout{grid-template-columns:1fr;grid-template-rows:auto}.motion-narrative{padding:0}.motion-art{min-height:390px}}
+/* Defensive rule for visitors with a cached older app.js: the hero card is decorative, never a link. */
+.hero-visual .visual-arrow{display:none!important}
