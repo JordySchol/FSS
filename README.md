@@ -25,6 +25,14 @@ The **Official research & studies** section and the **Research citing the FSS** 
 
 Survey language chips (🇬🇧 English, 🇮🇹 Italian, 🇯🇵 Japanese) label the **languages included in each study**. They do not imply validation status. Add or update the `languages` field in both the official source configuration and presentation data after verifying the publication. The publication search box matches title, author, year, journal, type, and language names or codes.
 
+## Team credits and FSS website contact
+
+The **Team** page keeps the four founding researchers in large portrait cards. A separate compact `Contributors & collaborators` section lists Elisabetta de Rinaldis, Shota Tamagawa, and Koichi Seto. Those contributors do not have separate profile pages. Only verified matching LinkedIn links are displayed.
+
+A shared **contact form** appears at the bottom of the Team and For researchers pages. Visitors can select Jordy, Luca, Gianluca, Daisuke, or all four. The form creates a prefilled `mailto:` draft with an `[FSS website]` subject; it does not transmit data to a web server or send email automatically. Addresses are constructed client-side from numeric character arrays in `app.js` to deter simple scraping and the form includes a honeypot field. **This is not strong spam protection**: a determined crawler can inspect the JavaScript. To receive messages directly through a hosted form, set up a verified relay service with server-side CAPTCHA, rate limits and appropriate data-protection notices before replacing the mailto behavior.
+
+News card and article dates are displayed as month and year; the underlying precise publication or meeting dates should remain documented in citations and original research records.
+
 ## Website code guide (start here)
 
 This is a static HTML/CSS/JavaScript website. Comments inside the source files identify the parts you are most likely to edit. Changes to `main` will update GitHub Pages once it is configured.
