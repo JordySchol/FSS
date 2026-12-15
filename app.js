@@ -148,7 +148,7 @@
   // PUBLICATION IMPACT BADGES: optional Altmetric and Dimensions embeds by DOI.
   function badgeBlock(doi){
     if(!doi) return `<div class="badge-stack"><span class="badge-placeholder">Badges unavailable without a DOI</span></div>`;
-    return `<div class="badge-stack" aria-label="Impact badges for DOI ${safe(doi)}"><div><span class="badge-label">Altmetric attention</span><div class="badge-item"><div class="altmetric-embed" data-badge-type="donut" data-doi="${safe(doi)}"></div></div></div><div><span class="badge-label">Dimensions citations</span><div class="badge-item"><span class="__dimensions_badge_embed__" data-doi="${safe(doi)}" data-style="small_rectangle"></span></div></div></div>`;
+    return `<div class="badge-stack" aria-label="Impact badges for DOI ${safe(doi)}"><div><span class="badge-label">Altmetric attention</span><div class="badge-item"><div class="altmetric-embed" data-badge-type="donut" data-doi="${safe(doi)}"></div></div></div><div><span class="badge-label">Dimensions citations</span><div class="badge-item"><span class="__dimensions_badge_embed__" data-doi="${safe(doi)}" data-style="small_circle"></span></div></div></div>`;
   }
   function publicationCard(item){
     const href=(item.doi && /^10\.\d{4,9}\//.test(item.doi))?`https://doi.org/${encodeURI(item.doi)}`:(item.url||'');
