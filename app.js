@@ -115,6 +115,7 @@
     <section class="section"><div class="container"><div class="heading-row"><div>${labelTop('What you will find here')}<h2>One score.<br><span class="blue">A more human perspective.</span></h2></div><p>Built for patients, clinicians and researchers, this platform brings the FSS questionnaire, international research and educational resources together.</p></div><div class="card-grid">${feature('◎','Understand the FSS','Discover why awareness of an operated spine can offer a complementary perspective to pain and disability.','/concept','Read the science')}${feature('↧','Find your language','Download the full original questionnaires in English, Italian or Japanese, directly from the source documents.','/questionnaires','Browse questionnaires')}${feature('↗','Explore the evidence','See official publications and an automatically maintained index of papers citing the FSS protocol.','/publications','Explore publications')}</div></div></section>
     <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Patient-centered by design')}<h2>Recovery is more than a reduction in symptoms.</h2><p class="lead">Traditional questionnaires ask about pain or disability. The Forgotten Spine Score looks at the degree to which your spine returns to the background of daily life.</p><a href="#/concept" class="btn btn-ghost">The thinking behind FSS <span aria-hidden="true">→</span></a></div><div class="abstract-panel"><div class="contrast"><div class="contrast-item"><span>Conventional outcomes often ask</span><strong>“How much does it hurt?”</strong></div><div class="contrast-item highlight"><span>FSS explores</span><strong>“How often do you notice your fused spine?”</strong></div></div></div></div></section>
     <section class="section"><div class="container">${labelTop('Accessible to everyone')}<h2>Your language. Your experience.</h2><div class="number-strip"><div><strong>18</strong><span>Questions covering daily life</span></div><div><strong>03</strong><span>PDF questionnaire languages</span></div><div><strong>04</strong><span>Featured research team members</span></div><div><strong>2024</strong><span>ISSLS Clinical Research Grant</span></div></div><div class="actions"><a href="#/survey" class="btn btn-primary">Try the self-assessment ↗</a><a href="#/team" class="btn btn-ghost">Meet the team →</a></div></div></section>
+    <section class="section-sm section-soft"><div class="container"><div class="heading-row"><div>${labelTop('News & milestones')}<h2>From research idea<br>to <span class="blue">international initiative.</span></h2></div><div><p>See the latest milestones in developing the Forgotten Spine Score.</p><a class="text-link" href="#/news">See all FSS news ↗</a></div></div><div class="news-grid news-grid-home">${fssNews.map(newsCard).join('')}</div></div></section>
     <section class="section-sm"><div class="container"><div class="quote-banner">${labelTop('A new perspective on surgical success')}<h2>“What if a successful spine operation is one you can almost forget?”</h2><p>The FSS is being developed to complement existing outcome tools in patients who have undergone lumbar spinal fusion, not to replace clinical evaluation.</p><div class="actions"><a class="btn btn-white" href="#/publications">See the published research ↗</a></div></div></div></section>`;
   }
   // CONCEPT PAGE: explains what spine awareness means and why the FSS was developed.
@@ -160,6 +161,65 @@
     return `${pageHero('Research & impact','The evidence, <span class="blue">all in one place.</span>','Explore the original study, related FSS publications and an automatically updated index of articles that cite the FSS protocol. Live impact badges are displayed for publications with a DOI.')}
     <section class="section" style="padding-bottom:16px"><div class="container"><div class="pub-header"><div class="notice dark" style="flex:1">The citation index is sourced from OpenAlex and maintained by an optional daily GitHub Actions workflow. It is not a manually edited bibliography.</div><label class="pub-search"><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Search publications</span><input id="pub-search" type="search" placeholder="Search titles, authors, year..." value="${safe(state.pubSearch)}" aria-label="Search publications"></label></div></div></section><div id="publication-results">${publicationResults()}</div>`;
   }
+
+  // NEWS CONTENT: chronologically ordered milestones. Event dates and publication dates differ.
+  const fssNews = [
+    {id:'protocol-2025',date:'2025-05-22',when:'22 May 2025',type:'Publication',
+     title:'The Forgotten Spine Score study protocol is published',
+     intro:'Our international team published the study protocol for a new patient-centered outcome measure after lumbar spine fusion.',
+     image:null,source:'https://doi.org/10.3389/fsurg.2025.1547829',sourceLabel:'Read the open-access article',
+     paragraphs:[
+       'Published in Frontiers in Surgery, the article introduces the Forgotten Spine Score (FSS), an 18-item questionnaire designed to examine how often patients remain aware of their operated spine in everyday activities.',
+       'Inspired by the Forgotten Joint Score, the FSS complements established pain and disability measures by exploring a distinct aspect of recovery. The protocol describes development, patient feedback and a multi-institutional validation study in Italy and Japan, including comparison with the Oswestry Disability Index.',
+       'Luca Ambrosio and Jordy Schol share first authorship; Daisuke Sakai and Gianluca Vadalà are corresponding authors. This is a publication of the study protocol, rather than the final validation results.'
+     ]},
+    {id:'issls-grant-2024',date:'2024-05-27',when:'May 2024',type:'Research funding',
+     title:'The FSS project receives the 2024 ISSLS Clinical Science Research Grant',
+     intro:'Luca Ambrosio and Jordy Schol received the ISSLS Clinical Science Research Grant, sponsored by Medtronic, to develop a new patient-centered outcome measure for lumbar fusion surgery.',
+     image:'assets/news/issls-clinical-grant-2024.webp',
+     source:'https://www.issls.org/issls-clinical-science-research-grant',sourceLabel:'View the ISSLS grant',
+     paragraphs:[
+       'The International Society for the Study of the Lumbar Spine (ISSLS) awarded its 2024 Clinical Science Research Grant to Luca Ambrosio and Jordy Schol for the proposal “The ‘forgotten spine’ as the ultimate goal in fusion surgery: towards the development of a patient-centered outcome measure.” The grant was sponsored by Medtronic.',
+       'The grant was announced during the ISSLS Fellowship Awards Ceremony at the 2024 annual meeting in Milan, Italy (27–31 May 2024). The research brings together collaborators in Rome, Italy, and Japan.',
+       'The funded work aims to establish the Forgotten Spine Score as a patient-reported measure of awareness of the operated spine during everyday life, complementing conventional assessments of pain and disability.'
+     ]}
+  ];
+  // Visuals are locally hosted where possible. The protocol gets a CSS illustration.
+  function newsVisual(n){
+    return n.image
+      ? '<img class="news-photo" src="'+safe(n.image)+'" alt="ISSLS 2024 grant and fellowship award recipients at the conference" loading="lazy">'
+      : '<div class="news-publication-art" aria-hidden="true"><span class="news-paper-mark">FSS <span>18</span></span><span class="news-paper-type">FRONTIERS IN SURGERY · 2025</span><span class="news-paper-title">The Forgotten<br>Spine Score</span><span class="news-paper-doi">10.3389/fsurg.2025.1547829</span></div>';
+  }
+  function newsCard(n){
+    return '<article class="news-card"><a class="news-card-link" href="#/news/'+safe(n.id)+'">'+
+      '<div class="news-media">'+newsVisual(n)+'</div><div class="news-card-body"><div class="news-meta">'+
+      '<time datetime="'+safe(n.date)+'">'+safe(n.when)+'</time><span>'+safe(n.type)+'</span></div>'+
+      '<h3>'+safe(n.title)+'</h3><p>'+safe(n.intro)+'</p><span class="news-more">Read announcement ↗</span></div></a></article>';
+  }
+  function newsPage(id){
+    if(id){
+      const n=fssNews.find(x=>x.id===id);
+      if(!n)return notFound();
+      return '<section class="news-article-section"><div class="container news-article">'+
+        '<a class="news-back" href="#/news">← All FSS news</a>'+
+        '<div class="news-meta"><time datetime="'+safe(n.date)+'">'+safe(n.when)+'</time><span>'+safe(n.type)+'</span></div>'+
+        '<h1>'+safe(n.title)+'</h1><p class="news-intro">'+safe(n.intro)+'</p>'+
+        '<div class="news-article-media">'+newsVisual(n)+'</div>'+
+        (n.image?'<p class="news-caption">ISSLS 2024 Fellowship Awards Ceremony, Milan, Italy.</p>':'')+
+        '<div class="news-article-copy">'+n.paragraphs.map(p=>'<p>'+safe(p)+'</p>').join('')+
+        '<div class="news-actions"><a class="btn btn-primary" '+external(n.source)+'>'+safe(n.sourceLabel)+' ↗</a>'+
+        (n.id==='issls-grant-2024'?'<a class="btn btn-ghost" '+external('https://www.issls.org/news')+'>ISSLS news ↗</a>':'<a class="btn btn-ghost" href="#/publications">All publications →</a>')+
+        '</div></div></div></section>';
+    }
+    return pageHero('News & milestones','The FSS journey, <span class="blue">as it unfolds.</span>','Funding milestones, published research and updates from the international Forgotten Spine Score collaboration.')+
+      '<section class="section news-section"><div class="container"><div class="heading-row"><div>'+
+      labelTop('Research updates')+'<h2>Latest <span class="blue">announcements.</span></h2></div>'+
+      '<p>Follow the development of a patient-centered approach to measuring recovery after lumbar spine fusion.</p></div>'+
+      '<div class="news-grid">'+fssNews.map(newsCard).join('')+'</div>'+
+      '<p class="news-note">Dates describe the historical event or original publication, not when this webpage was created.</p>'+
+      '</div></section>';
+  }
+
   // TEAM PAGE AND PROFILES: generate people cards and individual biographies.
   function teamCard(p){
     return `<article class="person-card">
@@ -265,6 +325,7 @@
     else if(route==='concept')html=concept();
     else if(route==='questionnaires')html=questionnaires();
     else if(route==='publications')html=publications();
+    else if(route==='news')html=newsPage(sub);
     else if(route==='team')html=sub?profile(sub):team();
     else if(route==='survey')html=survey();
     else if(route==='researchers')html=researchers();
