@@ -98,7 +98,8 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
 @keyframes hero-dot-fadein{from{opacity:0;transform:translateY(12px) scale(.55)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes signal-pulse{0%,100%{opacity:.35;transform:scaleY(.75)}50%{opacity:1;transform:scaleY(1.25)}}
 
-.motion-story{position:relative;height:275vh;background:#090f22;color:#f6f8ff;isolation:isolate}
+/* SCROLL ANIMATION SPEED: shorter section = less scrolling to complete all three stages. */
+.motion-story{position:relative;height:215vh;background:#090f22;color:#f6f8ff;isolation:isolate}
 .motion-pin{position:sticky;top:91px;height:calc(100svh - 91px);min-height:580px;overflow:hidden;background:radial-gradient(ellipse at 80% 38%,rgba(18,43,121,.43),transparent 52%),linear-gradient(132deg,#080e1d 0%,#111b39 70%,#080e20 100%)}
 .motion-pin:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.33;background-image:linear-gradient(rgba(124,151,244,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(124,151,244,.075) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(90deg,transparent 2%,#000 62%,#000)}
 .motion-pin:after{content:"";position:absolute;pointer-events:none;width:880px;height:880px;right:-420px;top:-400px;border:1px solid rgba(138,158,255,.08);border-radius:50%;box-shadow:0 0 0 120px rgba(138,158,255,.012),0 0 0 240px rgba(138,158,255,.008)}
@@ -143,7 +144,7 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
 .motion-rail-fill{width:100%;height:100%;background:#86a0ff;transform:scaleX(0);transform-origin:left center;will-change:transform}
 @media(max-width:1100px){.motion-layout{grid-template-columns:minmax(330px,.92fr) minmax(0,1.08fr)}.motion-chapter h2{font-size:clamp(2.7rem,4.8vw,4.6rem)}}
 @media(max-width:740px){
- .motion-story{height:235vh}
+ .motion-story{height:195vh}
  .motion-pin{top:83px;height:calc(100svh - 83px);min-height:0}
  .motion-layout{grid-template-columns:1fr;grid-template-rows:41% 59%;gap:0;height:calc(100% - 45px)}
  .motion-narrative{padding:clamp(18px,3.5vh,28px) 0 0}
