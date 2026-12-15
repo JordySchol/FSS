@@ -185,3 +185,12 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
 @media(prefers-reduced-motion:reduce) and (max-width:740px){.motion-pin{padding-top:35px}.motion-layout{grid-template-columns:1fr;grid-template-rows:auto}.motion-narrative{padding:0}.motion-art{min-height:390px}}
 /* Defensive rule for visitors with a cached older app.js: the hero card is decorative, never a link. */
 .hero-visual .visual-arrow{display:none!important}
+
+/* HOMEPAGE DECORATIVE PANEL: keep the heading and footer message centered.
+   Remove the obsolete right-side callout even if an older app.js is cached. */
+.hero-visual .visual-tag{display:none!important}
+.hero-visual .visual-top{justify-content:center;text-align:center}
+.hero-visual .visual-top>span:first-child{display:block;text-align:center}
+.hero-visual .visual-pulse{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.hero-visual .visual-bottom{display:block;text-align:center}
+.hero-visual .visual-bottom strong{display:block;width:100%;text-align:center}
