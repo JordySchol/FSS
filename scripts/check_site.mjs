@@ -55,4 +55,10 @@ assert.ok(synchronizer.includes("join(ids)") || synchronizer.includes("'|'.join(
 assert.ok(styles.includes('.pub-language'),'Language styling missing');
 
 assert.ok(!html.includes('file:///'),'Local Mac link must never be deployed');
+assert.ok(html.includes('src="assets/fss-logo-footer.svg"'),'Footer must use its dark-background logo');
+assert.ok(html.includes('src="assets/fss-logo.png"'),'Original header logo must remain unchanged');
+assert.ok(exists('assets/fss-logo-footer.svg'),'Missing footer-specific logo');
+const footerLogo=fs.readFileSync('assets/fss-logo-footer.svg','utf8');
+assert.ok(footerLogo.includes('id="white-letters"') && footerLogo.includes('id="blue-dots"'),'Footer logo must preserve blue dots and recolor lettering');
+
 console.log('FSS static site checks passed.');
