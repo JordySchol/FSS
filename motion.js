@@ -101,7 +101,6 @@
     return [
       {name:'HEART',points:heart()},
       {name:'ECG',points:ecg()},
-      {name:'CAPSULE',points:capsule()},
       {name:'DNA',points:dna()},
       {name:'SPARK',points:spark()},
       {name:'SMILE',points:smile()},
