@@ -10,6 +10,34 @@
   const literature = window.FSS_LITERATURE || {status:'not_synced',works:[],lastUpdated:null};
   const state = {locale:'en', index:0, answers:{}, finished:false, pubSearch:''};
   let triedLiveCitations = false;
+  // Consent is opt-in for optional external publication metrics.
+  const CONSENT_KEY='fss-optional-metrics-consent-v1';
+  let metricsConsent='unset';
+  try {const stored=window.localStorage.getItem(CONSENT_KEY);if(stored==='accepted'||stored==='rejected')metricsConsent=stored;} catch(_err){}
+  function metricsAllowed(){return metricsConsent==='accepted';}
+  function consentBanner(){
+    return '<section class="fss-consent" id="fss-consent" role="region" aria-label="Privacy preferences">'+
+      '<div class="fss-consent-copy"><strong>Privacy preferences</strong><p>Optional Altmetric and Dimensions services show publication impact. Your questionnaire answers stay on your device. You can decline these external metrics and change your choice later.</p><a href="#/privacy">Privacy &amp; cookies</a></div>'+
+      '<div class="fss-consent-actions"><button type="button" id="fss-consent-reject" class="fss-consent-secondary">Reject optional services</button><button type="button" id="fss-consent-accept" class="fss-consent-primary">Accept optional services</button></div></section>';
+  }
+  function showConsentBanner(force=false){
+    const existing=document.getElementById('fss-consent');if(existing)existing.remove();
+    if(metricsConsent!=='unset'&&!force)return;
+    document.body.insertAdjacentHTML('beforeend',consentBanner());
+  }
+  function setMetricsConsent(choice){
+    metricsConsent=choice;
+    try{window.localStorage.setItem(CONSENT_KEY,choice);}catch(_err){}
+    const banner=document.getElementById('fss-consent');if(banner)banner.remove();
+    // Revocation stops further optional badge initialization; network calls already made cannot be undone.
+    if(choice!=='accepted')document.querySelectorAll('script[data-fss-badge]').forEach(script=>script.remove());
+    if((location.hash||'#/').startsWith('#/publications')){
+      const box=document.getElementById('publication-results');
+      if(box){box.innerHTML=publicationResults();if(metricsAllowed())loadBadges();}
+    }
+    if((location.hash||'#/')==='#/privacy')render();
+  }
+
 
   // TEAM PROFILES: edit names, order, affiliations and biographies displayed on the Team pages.
   const people = [
@@ -148,6 +176,7 @@
   // PUBLICATION IMPACT BADGES: optional Altmetric and Dimensions embeds by DOI.
   function badgeBlock(doi){
     if(!doi) return `<div class="badge-stack"><span class="badge-placeholder">Badges unavailable without a DOI</span></div>`;
+    if(!metricsAllowed())return `<div class="badge-stack"><span class="badge-placeholder">Optional Altmetric and Dimensions badges are off. <button type="button" class="fss-badge-enable" data-open-consent>Enable badges</button></span></div>`;
     return `<div class="badge-stack" aria-label="Impact badges for DOI ${safe(doi)}"><div><span class="badge-label">Altmetric attention</span><div class="badge-item"><div class="altmetric-embed" data-badge-type="donut" data-doi="${safe(doi)}"></div></div></div><div><span class="badge-label">Dimensions citations</span><div class="badge-item"><span class="__dimensions_badge_embed__" data-doi="${safe(doi)}" data-style="small_circle"></span></div></div></div>`;
   }
   function publicationCard(item){
@@ -334,6 +363,19 @@
   function researchers(){return `${pageHero('For clinicians & researchers','Make the FSS <span class="blue">part of the conversation.</span>','Resources for investigators who want to understand, cite, translate or evaluate the Forgotten Spine Score in their studies.')}
    <section class="section"><div class="container"><div class="research-panel"><div class="content-card"><div class="feature-icon">↧</div><h3>Download official questionnaire files</h3><p>Use the developer-supplied English, Italian and Japanese PDFs. Check applicable permissions, versions and language-specific validation evidence before study implementation.</p><a href="#/questionnaires">Access the files ↗</a></div><div class="content-card"><div class="feature-icon">◎</div><h3>Cite the original FSS study</h3><p>Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. <em>Front Surg.</em> 2025;12:1547829.</p><a ${external(DOI_URL)}>DOI: ${DOI} ↗</a></div><div class="content-card"><div class="feature-icon">↗</div><h3>Follow the FSS literature</h3><p>The publications page distinguishes peer-reviewed work, conference abstracts, and articles citing official FSS publications. The automatic index uses OpenAlex.</p><a href="#/publications">Open the publication library ↗</a></div><div class="content-card"><div class="feature-icon">＋</div><h3>Contribute a translation or study</h3><p>Translation requires conceptual equivalence and appropriate cultural adaptation. New translations and validation studies should be reviewed before being labeled official or validated.</p><a href="#/team">Find the FSS team ↗</a></div></div></div></section>
    <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Digital assessment policy')}<h2>Private by default.</h2><p>The public survey is a self-assessment. It does not transmit answers to a server, create identifiable patient records or provide clinical advice.</p><p>Research data collection requires a separate protocol, appropriate consent, ethics review, secure storage and an approved scoring specification.</p></div><div class="notice"><strong>Scoring safeguard:</strong> The original study protocol and the supplied PDF questionnaires do not themselves establish a complete, published scoring and missing-data specification for this website. The digital form therefore labels its calculated 0–100 figure as an <em>exploratory index</em>, not as a validated official FSS score. No diagnostic thresholds are applied.</div></div></section>${contactBox('researchers')}`;}
+  function privacyPage(){
+    const status=metricsConsent==='accepted'?'Enabled':'Disabled';
+    return pageHero('Privacy & cookies','Privacy built <span class="blue">around your choices.</span>','The FSS self-assessment works without an account or uploading your questionnaire answers.') +
+      '<section class="section-sm"><div class="container fss-privacy-content">'+
+      '<h2>Questionnaire answers</h2><p>Your questionnaire responses stay in temporary browser memory during the survey. They are not uploaded to our server or saved in a website database. CSV exports and printouts are handled on your device.</p>'+
+      '<h2>Optional publication metrics</h2><p>The Publications page can load third-party Altmetric and Dimensions badges. These scripts and related requests are enabled only after your acceptance. Their providers may receive technical information including your IP address and browser data, and may use cookies or similar technologies.</p>'+
+      '<p><strong>Current preference: '+safe(status)+'.</strong> <button type="button" class="fss-privacy-change" data-open-consent>Change privacy preferences</button></p>'+
+      '<h2>Essential preference storage</h2><p>Local browser storage remembers your acceptance or rejection of optional publication metrics. It is used only to remember this choice, not to track visits. If local storage is blocked, you may be asked again on future visits.</p>'+
+      '<h2>Other resources and contact</h2><p>The site is hosted by GitHub Pages, which may process normal connection logs. Some researcher photographs and institution logos come from external websites that receive browser requests when those images are loaded. The site does not currently use Google Analytics or advertising trackers.</p>'+
+      '<p>The contact form prepares an email in your own mail application. The website does not store your message; email providers process messages after sending.</p>'+
+      '<p>Questions about privacy can be sent through the <a href="#/team">Team contact form</a>.</p>'+
+      '<p class="small muted">Last updated December 2026. This notice should be reviewed when the site changes.</p></div></section>';
+  }
   function notFound(){return `${pageHero('Page not found','We could not find <span class="blue">that page.</span>','The page may have moved or the address may be incorrect.')}<section class="section-sm"><div class="container"><a class="btn btn-primary" href="#/">Return to the homepage →</a></div></section>`;}
 
   // DIGITAL SURVEY: translations, question navigation, answers and completion progress.
@@ -450,6 +492,7 @@
   // methods for initializing badges added after SPA navigation / search updates.
   // Reinjecting scripts on every refresh caused badges to briefly appear and vanish.
   function loadBadges(){
+    if(!metricsAllowed())return;
     if(!document.querySelector('#publication-results .altmetric-embed'))return;
     const refresh=()=>{
       try{
@@ -486,6 +529,7 @@
     else if(route==='concept')html=concept();
     else if(route==='questionnaires')html=questionnaires();
     else if(route==='publications')html=publications();
+    else if(route==='privacy')html=privacyPage();
     else if(route==='news')html=newsPage(sub);
     else if(route==='team')html=sub?profile(sub):team();
     else if(route==='survey')html=survey();
@@ -503,6 +547,9 @@
   }
   // INTERACTION HANDLERS: buttons, internal navigation, survey choices and exports.
   document.addEventListener('click', e=>{
+    if(e.target.closest('#fss-consent-accept')){setMetricsConsent('accepted');return;}
+    if(e.target.closest('#fss-consent-reject')){setMetricsConsent('rejected');return;}
+    if(e.target.closest('[data-open-consent]')){showConsentBanner(true);return;}
     if(e.target.closest('#skip-to-content')){e.preventDefault();app.focus();return;}
     if(e.target.closest('#menu-toggle')){const nav=$('#primary-nav');const open=!nav.classList.contains('open');nav.classList.toggle('open',open);$('#menu-toggle').setAttribute('aria-expanded',String(open));return;}
     if(e.target.closest('#survey-back')){if(state.index>0){state.index--;render();}return;}
@@ -552,4 +599,5 @@
   window.addEventListener('hashchange',render);
   if(!window.FSS_QUESTIONS){app.innerHTML='<p>Questionnaire data could not be loaded. Check that data/questionnaires.js is present.</p>';return;}
   render();
+  showConsentBanner();
 })();
