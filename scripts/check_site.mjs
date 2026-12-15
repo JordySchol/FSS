@@ -21,6 +21,14 @@ assert.ok(app.includes("id:'issls-grant-2024'"),'Grant announcement missing');
 assert.ok(app.includes("id:'protocol-2025'"),'Protocol announcement missing');
 assert.ok(exists('assets/news/issls-clinical-grant-2024.webp'),'News photo missing');
 assert.ok(styles.includes('.news-grid'),'News styling missing');
+assert.ok(styles.includes('/* RESPONSIVE PASS (Dec 2026)'),'Mobile styling audit missing');
+assert.ok(styles.includes('.badge-stack .badge-item'),'Badge alignment rules missing');
+assert.ok(styles.includes('justify-content:center'),'Badge centering missing');
+for(const width of [1120,740,560,380]){
+  assert.ok(styles.includes('@media(max-width:'+width+'px)'),'Missing responsive breakpoint '+width);
+}
+assert.ok(html.includes('name="viewport"'),'Mobile viewport meta tag missing');
+
 assert.ok(app.includes("window.__dimensions_embed.addBadges()"),'Dynamic Dimensions badge refresh missing');
 assert.ok(app.includes("window._altmetric_embed_init("),'Dynamic Altmetric badge refresh missing');
 assert.ok(!app.includes("querySelectorAll('script[data-fss-badge]').forEach"),'Do not repeatedly remove badge scripts');
