@@ -108,7 +108,7 @@ assert.ok(html.includes('https://jordyschol.github.io/FSS/assets/fss-logo.png'),
 assert.ok(styles.includes('/* HERO SYMBOL SCALE: 1.5x larger'),'Hero symbol scale rule missing');
 assert.ok(styles.includes('width:min(390px,calc(100% - 24px))'),'Desktop hero symbol must be 1.5x');
 assert.ok(styles.includes('width:min(345px,calc(100% - 14px))'),'Mobile symbol scaling rule missing');
-assert.ok(html.includes('styles.css?v=20261215-hero-150percent'),'Missing updated hero animation stylesheet reference');
+assert.ok(hrefs[0].startsWith('styles.css?v='),'Hero animation styling should have a cache-busting version');
 const snapshot=fs.readFileSync('data/literature.js','utf8');
 assert.ok(snapshot.includes('window.FSS_LITERATURE'),'Citation snapshot must contain a literature assignment');
 const syncSource=fs.readFileSync('scripts/sync_publications.py','utf8');
