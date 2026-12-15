@@ -57,12 +57,6 @@
       [-10,28],[0,-68],[14,42],[28,10],[48,10],
       [63,-15],[80,10],[95,10]
     ]);
-    // Medicine: horizontal capsule with rounded ends.
-    const capsule=()=>samplePolyline([
-      [-62,-28],[22,-28],[38,-22],[52,-8],[60,8],
-      [52,22],[38,28],[-46,28],[-62,22],[-76,8],
-      [-84,-8],[-76,-22]
-    ],true);
     // Research: a double-stranded DNA silhouette plus four connecting rungs.
     const dna=()=>{
       const sideCount=Math.max(2,Math.floor((count-4)/2));
