@@ -1,11 +1,17 @@
 # AUTOMATED CITATION UPDATES
 # Runs daily and manually, fetches citing papers from OpenAlex and commits the result.
-# Requires a repository secret named OPENALEX_API_KEY. No secret is stored in website code.
+# A free OPENALEX_API_KEY repository secret is recommended for reliable full pagination.
+# Without the secret a limited first-page, keyless update is attempted.
 name: Update FSS citation index
 on:
   schedule:
     - cron: '15 3 * * *' # Daily at 03:15 UTC
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/update-literature.yml'
+      - 'scripts/sync_publications.py'
+      - 'data/official-sources.json'
 permissions:
   contents: write
 jobs:
