@@ -397,3 +397,15 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
 .society-head{display:flex;gap:17px;align-items:center;flex-wrap:wrap}
 .society-head .society-role{max-width:calc(100% - 90px)}
 @media(max-width:740px){.institution-logo{width:62px;height:62px}.society-logo{width:64px;height:64px}}
+
+
+/* DARK FOOTER LOGO: footer-only white lettering and transparent background.
+   Keep the original coloured logo in the header and all other site locations. */
+.footer-brand img{
+  background:transparent!important;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  object-fit:contain;
+}
+.footer-brand strong{color:#fff}
