@@ -9,55 +9,82 @@
 
 
 
-  // SHAPE GEOMETRY: coordinates for the S, spine, brain, smile and other dot patterns.
+  // SHAPE GEOMETRY: each shape contains exactly one destination for every dot.
+  // Coordinates are SVG-native units, centered within the homepage's 440 x 320 viewBox.
+  // Edit the ordered sequence below to change which symbols appear.
   function buildHeroShapes(count){
-    const range=(n)=>Array.from({length:n},(_,i)=>i);
-    const mapPoint=(x,y)=>({x:220 + x*1.9,y:160 + y*1.65});
-    const makeS=()=>range(count).map(i=>{
-      const t=i/(count-1);
-      const y=-95 + 190*t;
-      const x=42*Math.sin((t*2 - 1)*Math.PI*0.95) + 9*Math.sin((t*4 + .2)*Math.PI);
-      return mapPoint(x,y);
-    });
-    const makeSpine=()=>range(count).map(i=>{
-      const t=i/(count-1);
-      const y=-102 + 204*t;
-      const x=16*Math.sin((t*2 - 1)*Math.PI*1.18) + 4*Math.sin(t*6.2*Math.PI);
-      return mapPoint(x,y);
-    });
-    const makeBrain=()=>{
-      const pts=[];
-      for(let i=0;i<count;i++){
-        const a=(-Math.PI*0.12) + (i/(count))*Math.PI*2;
-        const r=48 + 11*Math.sin(2*a) + 8*Math.sin(5*a + .65) + (Math.sin(a)>0?10:0);
-        const x=(r*Math.cos(a))*(Math.cos(a)<0?1.06:.94);
-        const y=(r*Math.sin(a))*1.02 - 6;
-        pts.push(mapPoint(x,y));
-      }
-      return pts;
+    const range=Array.from({length:count},(_,i)=>i);
+    const point=(x,y)=>({x:220+x*1.9,y:160+y*1.65});
+    const samplePolyline=(vertices)=>{
+      const lengths=vertices.slice(1).map((v,i)=>Math.hypot(v[0]-vertices[i][0],v[1]-vertices[i][1]));
+      const total=lengths.reduce((a,b)=>a+b,0);
+      return range.map(i=>{
+        let at=total*i/(count-1);
+        for(let j=0;j<lengths.length;j++){
+          if(at<=lengths[j] || j===lengths.length-1){
+            const u=lengths[j] ? at/lengths[j] : 0;
+            return point(lerp(vertices[j][0],vertices[j+1][0],u),lerp(vertices[j][1],vertices[j+1][1],u));
+          }
+          at-=lengths[j];
+        }
+        return point(0,0);
+      });
     };
-    const makeSmiley=()=>{
-      const pts=[];
-      const outer=10;
-      for(let i=0;i<outer;i++){
-        const a=-Math.PI/2 + (i/outer)*Math.PI*2;
-        pts.push(mapPoint(Math.cos(a)*62, Math.sin(a)*62 - 4));
+    const s=()=>range.map(i=>{
+      const t=i/(count-1);
+      return point(42*Math.sin((t*2-1)*Math.PI*.95)+9*Math.sin((t*4+.2)*Math.PI),-95+190*t);
+    });
+    // Recognizable heart outline, starting from the upper central cleft.
+    const heart=()=>range.map(i=>{
+      const t=2*Math.PI*i/count;
+      const x=3.7*16*Math.pow(Math.sin(t),3);
+      const y=-3.4*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+      return point(x,y-1);
+    });
+    // ECG waveform: resting baseline, P wave, QRS complex, T wave.
+    const ecg=()=>samplePolyline([
+      [-92,10],[-73,10],[-59,2],[-46,10],[-24,10],
+      [-12,26],[1,-67],[16,42],[30,10],[48,10],
+      [62,-15],[77,10],[94,10]
+    ]);
+    // Angled surgical scalpel: pointed blade, narrow neck, long handle and spine.
+    const scalpel=()=>samplePolyline([
+      [-83,77],[-63,45],[-47,27],[-28,18],[-17,29],
+      [44,-40],[53,-35],[60,-43],[67,-38],[72,-43],
+      [80,-35],[70,-24],[62,-30],[55,-22],
+      [-6,45],[-19,34],[-31,42],[-50,60],[-83,77]
+    ]);
+    const spine=()=>range.map(i=>{
+      const t=i/(count-1);
+      return point(16*Math.sin((t*2-1)*Math.PI*1.18)+4*Math.sin(t*6.2*Math.PI),-102+204*t);
+    });
+    const brain=()=>range.map(i=>{
+      const a=-Math.PI*.12+(i/count)*2*Math.PI;
+      const r=48+11*Math.sin(2*a)+8*Math.sin(5*a+.65)+(Math.sin(a)>0?10:0);
+      return point((r*Math.cos(a))*(Math.cos(a)<0?1.06:.94),r*Math.sin(a)*1.02-6);
+    });
+    const smile=()=>{
+      const outer=Math.min(10,count-2);
+      const result=range.slice(0,outer).map(i=>{
+        const a=-Math.PI/2+i/outer*2*Math.PI;
+        return point(Math.cos(a)*62,Math.sin(a)*62-4);
+      });
+      result.push(point(-26,-18),point(26,-18));
+      for(let i=0;i<count-outer-2;i++){
+        const t=i/Math.max(1,count-outer-3);
+        const a=(.15+.70*t)*Math.PI;
+        result.push(point(Math.cos(a)*34,Math.sin(a)*22+18));
       }
-      pts.push(mapPoint(-26,-18));
-      pts.push(mapPoint(26,-18));
-      const mouthCount=count-outer-2;
-      for(let i=0;i<mouthCount;i++){
-        const t=i/Math.max(1,mouthCount-1);
-        const a=(0.15 + 0.70*t)*Math.PI;
-        pts.push(mapPoint(Math.cos(a)*34, Math.sin(a)*22 + 18));
-      }
-      return pts;
+      return result;
     };
     return [
-      {name:'S',points:makeS()},
-      {name:'SPINE',points:makeSpine()},
-      {name:'BRAIN',points:makeBrain()},
-      {name:'SMILE',points:makeSmiley()}
+      {name:'S',points:s()},
+      {name:'HEART',points:heart()},
+      {name:'ECG',points:ecg()},
+      {name:'SCALPEL',points:scalpel()},
+      {name:'SPINE',points:spine()},
+      {name:'BRAIN',points:brain()},
+      {name:'SMILE',points:smile()}
     ];
   }
 
@@ -71,9 +98,11 @@
     const shapes = buildHeroShapes(dots.length);
     let removed=false;
     let heroRaf=0;
-    let phaseStart=performance.now();
-    const stageDuration=3200;
-    const holdDuration=520;
+    // Move for 2.8 seconds, then hold each completed icon for 0.7 seconds.
+    // All motion is calculated from absolute time to prevent accumulated frame drift.
+    const phaseStart=performance.now();
+    const stageDuration=2800;
+    const holdDuration=700;
     const segmentDuration=stageDuration+holdDuration;
     const blueIndices=[3,8,13,18];
     const brightIndices=[5,11,16];
@@ -102,38 +131,48 @@
     function renderFrame(now){
       if(removed) return;
       if(reducedQuery.matches){
-        const stable=shapes[1].points;
-        dots.forEach((dot,i)=>setDot(dot,stable[i],0, blueIndices.includes(i)?1.06:1));
-        heroRaf=window.requestAnimationFrame(renderFrame);
+        // Static, accessible version: show the S without running a perpetual loop.
+        const stable=shapes[0].points;
+        dots.forEach((dot,i)=>setDot(dot,stable[i],0,blueIndices.includes(i)?1.06:1));
+        heroRaf=0;
         return;
       }
-      const elapsed = now - phaseStart;
-      const segment = elapsed / segmentDuration;
-      const baseIndex = Math.floor(segment) % shapes.length;
-      const local = elapsed % segmentDuration;
-      const moving = local < stageDuration;
-      const t = moving ? (local / stageDuration) : 1;
-      const eased = t*t*(3 - 2*t);
-      const from = shapes[baseIndex].points;
-      const to = shapes[(baseIndex + 1) % shapes.length].points;
+      const elapsed=Math.max(0,now-phaseStart);
+      const segment=Math.floor(elapsed/segmentDuration);
+      const baseIndex=segment%shapes.length;
+      const local=elapsed-segment*segmentDuration;
+      const t=clamp(local/stageDuration);
+      const eased=t*t*(3-2*t);
+      const from=shapes[baseIndex].points;
+      const to=shapes[(baseIndex+1)%shapes.length].points;
+      // Motion envelope is zero at both endpoints. This prevents the jump that
+      // previously occurred when the moving dots entered or left their hold.
+      const envelope=Math.sin(Math.PI*t)**2;
       dots.forEach((dot,i)=>{
-        const a=from[i], b=to[i];
-        const dx=b.x-a.x, dy=b.y-a.y;
-        const dist=Math.hypot(dx,dy) || 1;
-        const nx=-dy/dist, ny=dx/dist;
-        const wiggle = moving ? Math.sin((eased + i*0.11)*Math.PI) * Math.sin((eased*1.2 + i*0.07)*Math.PI) * Math.min(18, dist*0.18) : 0;
-        const orbit = moving ? Math.sin((now*0.0022) + i*0.7) * 1.8 : Math.sin((now*0.0016) + i*0.7) * 0.8;
-        const x=lerp(a.x,b.x,eased) + nx*wiggle + orbit;
-        const y=lerp(a.y,b.y,eased) + ny*wiggle + Math.cos((now*0.002) + i*0.6) * (moving ? 1.2 : 0.55);
-        const accent = blueIndices.includes(i) ? 1.07 : 1;
-        const bright = brightIndices.includes(i) ? 1.12 : accent;
-        const pulse = 1 + (brightIndices.includes(i) ? 0.05*Math.sin(now*0.004 + i) : 0.02*Math.sin(now*0.003 + i));
-        setDot(dot,{x,y}, brightIndices.includes(i)?1:.4, bright*pulse);
+        const a=from[i],b=to[i];
+        const dx=b.x-a.x,dy=b.y-a.y;
+        const dist=Math.hypot(dx,dy);
+        const nx=dist>0.001?-dy/dist:0;
+        const ny=dist>0.001?dx/dist:0;
+        const curved=8*Math.sin(i*2.39996)*envelope;
+        const x=lerp(a.x,b.x,eased)+nx*curved;
+        const y=lerp(a.y,b.y,eased)+ny*curved;
+        const accent=blueIndices.includes(i)?1.07:1;
+        const bright=brightIndices.includes(i)?1.12:accent;
+        // Radius breathing is continuous, but dots do not wobble in position.
+        const pulse=1+(brightIndices.includes(i)?0.025:0.012)*Math.sin(now*.0023+i);
+        setDot(dot,{x,y},brightIndices.includes(i)?1:.4,bright*pulse);
       });
-      const label = hero.querySelector('.visual-tag strong');
-      if(label) label.textContent = ['Toward awareness.','Toward alignment.','Toward cognition.','Toward joy.'][baseIndex];
       heroRaf=window.requestAnimationFrame(renderFrame);
     }
+
+    // If motion preferences change, immediately switch between the static and
+    // animated versions without keeping a second animation loop alive.
+    const onReducedMotionChange=()=>{
+      if(heroRaf)window.cancelAnimationFrame(heroRaf);
+      heroRaf=window.requestAnimationFrame(renderFrame);
+    };
+    reducedQuery.addEventListener?.('change',onReducedMotionChange);
 
     if(canHover){
       hero.addEventListener('pointermove',onPointerMove,{passive:true});
@@ -143,6 +182,7 @@
     return ()=>{
       removed=true;
       if(heroRaf) window.cancelAnimationFrame(heroRaf);
+      reducedQuery.removeEventListener?.('change',onReducedMotionChange);
       if(canHover){
         hero.removeEventListener('pointermove',onPointerMove);
         hero.removeEventListener('pointerleave',onPointerLeave);
