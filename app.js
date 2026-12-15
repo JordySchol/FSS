@@ -369,7 +369,8 @@
     if(triedLiveCitations || literature.status!=='not_synced')return;
     triedLiveCitations=true;
     literature.status='loading';
-    const box=$('#publication-results');if(box)box.innerHTML=publicationResults();
+    // Do not rewrite publication cards here: the badge providers have already
+    // rendered into those DOM nodes and destroying them makes badges flash away.
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),12000);
     try{
@@ -445,11 +446,36 @@
     }
   }
   // THIRD-PARTY BADGES: load publication impact scripts where available.
+  // THIRD-PARTY BADGES: load each provider only once. Both providers expose
+  // methods for initializing badges added after SPA navigation / search updates.
+  // Reinjecting scripts on every refresh caused badges to briefly appear and vanish.
   function loadBadges(){
-    if(!$('.altmetric-embed'))return;
-    // Badge vendors initialize on script evaluation. Reload after dynamic page navigation.
-    document.querySelectorAll('script[data-fss-badge]').forEach(s=>s.remove());
-    ['https://embed.altmetric.com/assets/embed.js','https://integration-badge.dimensions.ai/static/ai/badge.js'].forEach(src=>{const script=document.createElement('script');script.async=true;script.src=src;script.setAttribute('data-fss-badge','');document.body.append(script);});
+    if(!document.querySelector('#publication-results .altmetric-embed'))return;
+    const refresh=()=>{
+      try{
+        if(typeof window._altmetric_embed_init==='function')
+          window._altmetric_embed_init(document.getElementById('publication-results'));
+      }catch(err){console.warn('Altmetric badges could not refresh:',err);}
+      try{
+        if(typeof window.__dimensions_embed?.addBadges==='function')
+          window.__dimensions_embed.addBadges();
+      }catch(err){console.warn('Dimensions badges could not refresh:',err);}
+    };
+    const sources=[
+      ['altmetric','https://embed.altmetric.com/assets/embed.js'],
+      ['dimensions','https://integration-badge.dimensions.ai/static/ai/badge.js']
+    ];
+    for(const [provider,url] of sources){
+      if(document.querySelector('script[data-fss-badge="'+provider+'"]'))continue;
+      const script=document.createElement('script');
+      script.async=true;
+      script.src=url;
+      script.dataset.fssBadge=provider;
+      script.addEventListener('load',refresh,{once:true});
+      script.addEventListener('error',()=>console.warn(provider+' badges could not load'),{once:true});
+      document.body.append(script);
+    }
+    refresh();
   }
   // ROUTER: decides which page to draw from the #/ URL and restarts relevant animations.
   function render(){
