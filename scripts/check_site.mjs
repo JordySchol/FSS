@@ -84,4 +84,11 @@ assert.ok(html.includes('data-open-consent'),'Footer privacy settings link missi
 assert.ok(styles.includes('.fss-consent-actions'),'Consent controls styling missing');
 assert.ok(app.includes("metricsConsent='unset'"),'Unknown consent must default to opt-out');
 
+
+assert.ok(styles.includes('/* LOGO VISIBILITY AUDIT:'),'Header image cropping fix missing');
+assert.ok(styles.includes('aspect-ratio:667 / 494'),'Logo native aspect ratio missing');
+assert.ok(styles.includes('.brand-image img{\n  display:block;\n  width:100%;\n  height:100%;\n  object-fit:contain'),'Logo must scale without cropping');
+assert.ok(styles.includes('@media(max-width:340px)'),'Compact 320px iPhone support missing');
+assert.ok(html.includes('styles.css?v=20261215-iphone-logo-fit'),'Mobile layout stylesheet cache version missing');
+
 console.log('FSS static site checks passed.');
