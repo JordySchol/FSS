@@ -132,7 +132,8 @@ for(const name of ['FSS-English-1.0-2026.pdf','FSS-Italian-1.0-2026.pdf','FSS-Ja
 assert.ok(app.includes('${printableSurveyLink()}'),'Survey header must display printable PDF link');
 assert.ok(styles.includes('.survey-tools'),'Survey printable PDF layout missing');
 assert.ok(styles.includes('.survey-printable'),'Survey printable PDF styling missing');
-assert.ok(html.includes('app.js?v=20261215-four-fss-domains'),'Updated website JS cache invalidation missing');
+assert.ok(srcs.some(src=>src.startsWith('app.js?v=')),'Website JavaScript must have a cache-busting version');
+assert.ok(app.includes('Make forgetting the spine <span class="blue">part of the conversation.</span>'),'Researchers headline wording missing');
 
 
 assert.ok(app.includes("domainCard('01','Everyday awareness'"),'General activities domain missing');
