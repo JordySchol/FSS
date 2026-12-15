@@ -630,3 +630,56 @@ h1,h2,h3,.pub-main h3,.news-card h3,.profile-info p,.pub-meta{
   .fss-consent-actions button{flex:1 1 100%;min-height:43px;font-size:12px}
 }
 @media print{.fss-consent{display:none!important}}
+
+
+/* LOGO VISIBILITY AUDIT: original file aspect ratio 667/494.
+   The old 76x43 header crop hid part of the logo on iPhones. */
+.brand{min-width:0;flex:0 1 auto;max-width:calc(100% - 60px)}
+.brand-image{
+  width:66px;
+  height:auto;
+  aspect-ratio:667 / 494;
+  flex:0 0 66px;
+  overflow:visible;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.brand-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  max-width:100%;
+}
+.brand-copy{min-width:0;flex:0 1 auto}
+.brand-copy strong{overflow-wrap:normal}
+.header-inner{min-width:0}
+.footer-brand{min-width:0}
+.footer-brand img{flex:0 0 64px;width:64px;height:auto;aspect-ratio:667 / 494;object-fit:contain}
+.footer-brand strong{overflow-wrap:break-word}
+@media(max-width:470px){
+  .brand{max-width:calc(100% - 56px)}
+  .brand-image{width:61px;flex-basis:61px;aspect-ratio:667 / 494;height:auto}
+  .brand-image img{width:100%;height:100%;object-fit:contain;max-width:100%}
+  .brand-copy{max-width:calc(100% - 70px)}
+  .brand-copy strong{font-size:11px;line-height:1.2;letter-spacing:.05em}
+  .brand-copy small{font-size:9px;white-space:normal;overflow-wrap:break-word}
+  .header-inner{gap:8px}
+  .menu-toggle{flex:0 0 44px}
+  .footer-brand{align-items:center}
+  .footer-brand strong{min-width:0}
+}
+@media(max-width:340px){
+  .brand-image{width:55px;flex-basis:55px}
+  .brand-copy strong{font-size:10px;letter-spacing:.02em}
+  .brand-copy small{font-size:8px}
+  .footer-brand img{width:56px;flex-basis:56px}
+}
+/* Prevent long titles and external embeds from expanding the mobile viewport. */
+@media(max-width:740px){
+  .header-inner,.hero-copy,.hero-visual,.pub-main,.pub-card,.news-card,.person-card,.contact-form,.footer-intro{max-width:100%}
+  .page-hero h1,.hero h1,.pub-main h3,.news-card h3{overflow-wrap:anywhere}
+  .summary-detail{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
