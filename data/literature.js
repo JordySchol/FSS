@@ -1,15 +1,67 @@
-/* Updated daily by scripts/sync_publications.py when GitHub Actions is configured.
-   Until then, the website clearly shows that the index has not yet synchronized. */
-/* EDITING GUIDE: This snapshot is generated automatically by the citation-sync script.
- * Do not add invented citations or manually edit the generated entries.
- * See scripts/sync_publications.py and .github/workflows/update-literature.yml.
- */
+/* AUTO-GENERATED. Do not edit manually. */
 window.FSS_LITERATURE = {
-  source: 'OpenAlex',
-  baseDoi: '10.3389/fsurg.2025.1547829',
-  lastUpdated: null,
-  status: 'not_synced',
-  totalReported: null,
-  truncated: false,
-  works: []
+  "source": "OpenAlex",
+  "baseDoi": "10.3389/fsurg.2025.1547829",
+  "sourceIds": [
+    "protocol-2025",
+    "validation-abstract-2026"
+  ],
+  "sourceCoverage": [
+    {
+      "id": "protocol-2025",
+      "title": "The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery",
+      "languages": [
+        "English",
+        "Italian",
+        "Japanese"
+      ],
+      "openalexId": "W4411498456",
+      "indexed": true,
+      "note": ""
+    },
+    {
+      "id": "validation-abstract-2026",
+      "title": "The Forgotten Spine Score: Validation of a Novel Patient-Centered Outcome Measure for Lumbar Spine Fusion in Italian and Japanese Patients",
+      "languages": [
+        "Italian",
+        "Japanese"
+      ],
+      "openalexId": null,
+      "indexed": false,
+      "note": "Not found in OpenAlex by DOI or exact title and year"
+    }
+  ],
+  "lastUpdated": "2026-12-15T07:06:52.881880+00:00",
+  "status": "partial",
+  "syncMode": "keyless_first_page",
+  "totalReported": 2,
+  "truncated": false,
+  "works": [
+    {
+      "title": "The Forgotten Joint and Forgotten Spine: Recalibrating Success around the Patient’s Experience",
+      "authors": "Sathish Muthu, Dhibin Vikash Kolarpatti Ponnusamy, Vibhu Krishnan Viswanathan, Ashok Kumar Shyam",
+      "year": 2026,
+      "publication_date": "2026-08-01",
+      "venue": "Journal of Orthopaedic Case Reports",
+      "doi": "10.13107/jocr.2026.v16.i08.7764",
+      "url": "https://doi.org/10.13107/jocr.2026.v16.i08.7764",
+      "openalex_id": "https://openalex.org/W7201848990",
+      "citesOfficial": [
+        "protocol-2025"
+      ]
+    },
+    {
+      "title": "The Effectiveness of Currently Recommended Questionnaires in Identifying Scoliosis Among Chronic Back Pain Patients: A Cross-Sectional Study",
+      "authors": "Fabio Zaina, Tito Bassani, René Marten Castelein, Carmelo Pulici, Stefano Négrini",
+      "year": 2025,
+      "publication_date": "2025-12-05",
+      "venue": "Healthcare",
+      "doi": "10.3390/healthcare13243196",
+      "url": "https://doi.org/10.3390/healthcare13243196",
+      "openalex_id": "https://openalex.org/W4417048636",
+      "citesOfficial": [
+        "protocol-2025"
+      ]
+    }
+  ]
 };
