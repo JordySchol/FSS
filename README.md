@@ -7,6 +7,7 @@ A responsive, static, multilingual FSS website. No framework, build step, databa
 - **Home:** A new branded motion experience inspired by the FSS logo, including an animated hero dot mark and a three-act scroll-controlled dot constellation (scattered awareness -> S-shaped pattern -> quiet perspective). Respects reduced-motion preferences, keyboard access and mobile layouts. No animation libraries.
 - **The concept:** the rationale for spine awareness as a patient-reported outcome, distinguished from pain/disability PROMs.
 - **Questionnaires:** the original English, Italian and Japanese developer-provided PDF version 1.0 (2026), with clickable PDF previews.
+- **News:** dated announcements for the May 2024 ISSLS Clinical Science Research Grant and the 22 May 2025 FSS study protocol, with official links and a locally hosted award photograph.
 - **Publications:** verified original protocol, a clearly labeled 2026 conference abstract, automated *incoming citation* index via OpenAlex, and third-party Altmetric/Dimensions DOI badges.
 - **The team:** a team overview ordered Luca Ambrosio, Jordy Schol, Gianluca Vadalà and Daisuke Sakai, with individual profiles. Institutions (Campus Bio-Medico, Tokai and Juntendo) appear separately from Scientific Societies & Support (ISSLS funding and AO Spine international outreach/translation support).
 - **Take the FSS:** all 18 questions, English/Italian/Japanese, responsive one-at-a-time interface, N/A selection, progress indicator, CSV export and print summary. No patient responses are transmitted or stored by the website.
@@ -20,7 +21,7 @@ This is a static HTML/CSS/JavaScript website. Comments inside the source files i
 | --- | --- | --- |
 | `index.html` | Site shell, header, navigation, footer and SEO instructions | Menu labels, logo, search visibility |
 | `styles.css` | Fonts, colors, responsive layout, cards and animation styling | Overall visual design |
-| `app.js` | All website pages, team members, official publications, survey interface and navigation | Text and layout of individual pages |
+| `app.js` | All website pages, team, news, publications, survey interface and navigation | Text and layout of individual pages |
 | `motion.js` | Animated homepage dots and scroll effects | Shapes, timing, motion and accessibility |
 | `data/questionnaires.js` | Official survey wording in English, Italian and Japanese | Questions and translations, only after confirming the source PDFs |
 | `data/literature.js` | Generated incoming citation index | Normally do **not** edit by hand |
