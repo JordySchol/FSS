@@ -1,5 +1,10 @@
 /* Transcribed from the user-provided FSS English / Italian / Japanese version 1.0 (2026) PDFs.
    Keep official wording synchronized with the downloadable PDF masters. */
+/* EDITING GUIDE
+ * items: The 18 questionnaire questions, each with a unique ID and EN/IT/JA wording.
+ * locales: Titles, answer choices and survey instructions for each language.
+ * IMPORTANT: Match the official questionnaires exactly before editing or translating.
+ */
 window.FSS_QUESTIONS = {
   version: '1.0 (2026)',
   items: [
