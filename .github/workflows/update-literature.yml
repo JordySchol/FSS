@@ -1,3 +1,6 @@
+# AUTOMATED CITATION UPDATES
+# Runs daily and manually, fetches citing papers from OpenAlex and commits the result.
+# Requires a repository secret named OPENALEX_API_KEY. No secret is stored in website code.
 name: Update FSS citation index
 on:
   schedule:
