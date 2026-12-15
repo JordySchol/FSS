@@ -263,7 +263,7 @@
   const contributors=[
     {name:'Elisabetta de Rinaldis',initials:'ER',detail:'Research collaborator',linkedin:'https://www.linkedin.com/in/elisabetta-de-rinaldis-106364222/'},
     {name:'Shota Tamagawa',initials:'ST',detail:'Research collaborator',linkedin:'https://www.linkedin.com/in/shota-tamagawa-b96885355/'},
-    {name:'Koichi Seto',initials:'KS',detail:'Supporting contributor',linkedin:'',photo:'assets/team/koichi-seto.webp'}
+    {name:'Koichi Seto',initials:'KS',detail:'Supporting contributor',linkedin:''}
   ];
   function contributorSection(){
     return `<section class="section-sm contributor-section"><div class="container">
