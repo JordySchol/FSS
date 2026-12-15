@@ -21,5 +21,26 @@ assert.ok(app.includes("id:'issls-grant-2024'"),'Grant announcement missing');
 assert.ok(app.includes("id:'protocol-2025'"),'Protocol announcement missing');
 assert.ok(exists('assets/news/issls-clinical-grant-2024.webp'),'News photo missing');
 assert.ok(styles.includes('.news-grid'),'News styling missing');
+const officialSources=JSON.parse(fs.readFileSync('data/official-sources.json','utf8')).sources;
+assert.ok(officialSources.length>=2,'Must maintain a list of official citation sources');
+const ids=new Set();
+for(const pub of officialSources){
+  assert.ok(pub.id && pub.title && pub.year,'Official source metadata is incomplete');
+  assert.ok(!ids.has(pub.id),'Duplicate official source id: '+pub.id);
+  ids.add(pub.id);
+  assert.ok(app.includes("id:'"+pub.id+"'"),'Citation source missing from website: '+pub.id);
+  assert.ok(Array.isArray(pub.languages) && pub.languages.length,'No survey languages on '+pub.id);
+  for(const lang of pub.languages){
+    assert.ok(['English','Italian','Japanese'].includes(lang),'Unexpected survey language: '+lang);
+  }
+}
+assert.ok(app.includes('languageBadges(item)'),'Publication language badges missing');
+assert.ok(app.includes('i.languages||[]'),'Publication language search missing');
+assert.ok(app.includes("ids.join('|')"),'Live citation OR query for all official studies missing');
+const synchronizer=fs.readFileSync('scripts/sync_publications.py','utf8');
+assert.ok(synchronizer.includes('official-sources.json'),'Automated citation sync must read curated sources');
+assert.ok(synchronizer.includes("join(ids)") || synchronizer.includes("'|'.join(ids)"),'Automated citation sync must query all sources');
+assert.ok(styles.includes('.pub-language'),'Language styling missing');
+
 assert.ok(!html.includes('file:///'),'Local Mac link must never be deployed');
 console.log('FSS static site checks passed.');
