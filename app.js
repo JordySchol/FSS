@@ -21,7 +21,7 @@
       link:'https://doi.org/10.3389/fsurg.2025.1547829'
     },
     {
-      id:'jordy-schol',researchGate:'https://www.researchgate.net/profile/Jordy-Schol',photo:'assets/team/jordy-schol-hires.webp',photoFlip:false,linkedin:'https://www.linkedin.com/in/jordyschol/',name:'Jordy Schol',initials:'JS',label:'Questionnaire developer · Co-first author',
+      id:'jordy-schol',researchGate:'https://www.researchgate.net/profile/Jordy-Schol',photo:'assets/team/jordy-schol-headshot.jpg',photoFlip:false,linkedin:'https://www.linkedin.com/in/jordyschol/',name:'Jordy Schol',initials:'JS',label:'Questionnaire developer · Co-first author',
       institution:'Tokai University School of Medicine, Japan',focus:'Patient-reported outcomes & translational spine research',
       bio:'Jordy Schol is a researcher in the Department of Orthopaedic Surgery at Tokai University School of Medicine in Isehara, Japan. He co-developed the Forgotten Spine Score questionnaire and shares first authorship of the original 2025 study protocol with Luca Ambrosio.',
       contribution:'His contribution connects the development of a patient-centered questionnaire with the Japanese arm of the international FSS research collaboration.',
