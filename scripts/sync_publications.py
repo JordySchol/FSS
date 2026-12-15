@@ -19,6 +19,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
 
+# CONFIGURATION: where to write the generated publication data and which DOI to track.
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'data' / 'literature.js'
 BASE_DOI = '10.3389/fsurg.2025.1547829'
@@ -69,6 +70,7 @@ def normalize_work(work: dict) -> dict:
     }
 
 
+# MAIN ENTRY POINT: fetch and normalize citing works; keep the previous snapshot on failure.
 def main() -> int:
     if not API_KEY:
         print('OPENALEX_API_KEY is not set. Existing snapshot retained. See README.md.')
