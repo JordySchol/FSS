@@ -268,3 +268,64 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
   color:#fff;background:#0a66c2;font:bold 12px/1 Arial,sans-serif;
   border-radius:3px;width:19px;height:19px;
 }
+
+
+/* NEWS PAGE: announcement cards and long-form research milestones.
+   Keep artwork, typography and hover treatments consistent with the main FSS design. */
+.news-section{padding-top:80px}
+.news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:38px}
+.news-card{border-radius:25px;overflow:hidden;background:#fff;border:1px solid #e1e7f1;box-shadow:0 12px 35px rgba(21,46,108,.045);transition:transform .25s ease,box-shadow .25s ease}
+.news-card:hover{transform:translateY(-5px);box-shadow:0 23px 55px rgba(18,45,105,.11)}
+.news-card-link{display:block;color:inherit;height:100%;text-decoration:none}
+.news-card-link:hover{color:inherit}
+.news-media{height:270px;background:#e9effa;overflow:hidden}
+.news-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center 39%}
+.news-card-body{padding:29px 31px 32px}
+.news-meta{display:flex;align-items:center;flex-wrap:wrap;gap:11px;color:#5c6d8e;font-size:12px;letter-spacing:.035em;font-weight:750}
+.news-meta span{padding:5px 11px;border:1px solid #d9e3fa;border-radius:99px;color:#0b34bd;background:#f0f4ff}
+.news-card h3{font-size:clamp(1.35rem,2.1vw,1.9rem);letter-spacing:-.04em;line-height:1.2;margin:17px 0 13px}
+.news-card p{font-size:15px;line-height:1.7;margin-bottom:19px}
+.news-more,.news-back{font-size:13px;color:var(--blue);font-weight:820}
+.news-card:hover .news-more{text-decoration:underline}
+.news-note{margin:22px 0 0;font-size:12px}
+.news-publication-art{height:100%;min-height:250px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:28px 35px;background:linear-gradient(133deg,#0929af,#041b79 76%,#071248);color:#fff}
+.news-publication-art::before{content:"";position:absolute;width:360px;height:360px;border-radius:50%;border:1px solid rgba(255,255,255,.15);right:-100px;top:-180px;box-shadow:0 0 0 45px rgba(255,255,255,.028),0 0 0 100px rgba(255,255,255,.017)}
+.news-paper-mark{font-size:25px;font-weight:900;letter-spacing:-.065em;z-index:1}
+.news-paper-mark span{font-size:10px;vertical-align:top;font-weight:700;color:#afc4ff;letter-spacing:0}
+.news-paper-type{font-size:10px;font-weight:750;letter-spacing:.16em;opacity:.75;z-index:1}
+.news-paper-title{font-size:clamp(2rem,3vw,3.15rem);line-height:1.07;letter-spacing:-.065em;font-weight:850;z-index:1}
+.news-paper-doi{font-size:11px;opacity:.72;z-index:1}
+.news-article-section{padding:68px 0 108px}
+.news-article{max-width:950px}
+.news-back{display:inline-block;margin-bottom:44px}
+.news-article h1{max-width:920px;font-size:clamp(2.4rem,5.2vw,4.6rem);line-height:1.12;margin:18px 0 22px}
+.news-intro{font-size:clamp(1.05rem,1.75vw,1.34rem);max-width:750px;line-height:1.7;margin-bottom:37px}
+.news-article-media{width:100%;height:auto;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#e9effa}
+.news-article-media .news-photo{object-position:center 42%}
+.news-article-media .news-publication-art{padding:clamp(30px,5vw,65px)}
+.news-article-media .news-paper-title{font-size:clamp(2.4rem,5vw,4.3rem)}
+.news-caption{font-size:12px;margin:9px 0 0;color:#6b778a}
+.news-article-copy{max-width:730px;margin:45px auto 0}
+.news-article-copy p{font-size:17px;line-height:1.9;color:#42506a;margin:0 0 24px}
+.news-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:35px}
+.news-grid-home{margin-top:20px}
+.news-grid-home .news-media{height:215px}
+.news-grid-home .news-card h3{font-size:clamp(1.2rem,1.8vw,1.6rem)}
+/* Shorten desktop navigation gaps to accommodate the new News item. */
+.primary-nav{gap:clamp(9px,1.1vw,19px)}
+@media(max-width:1120px){
+ .menu-toggle{display:flex}
+ .primary-nav{display:none;position:absolute;top:90px;left:0;right:0;background:#fff;padding:15px 25px 28px;box-shadow:0 24px 32px rgba(30,51,95,.09);flex-direction:column;gap:5px;align-items:stretch}
+ .primary-nav.open{display:flex}
+ .primary-nav>a{font-size:15px;padding:12px 15px}
+ .primary-nav>a.nav-cta{text-align:center}
+}
+@media(max-width:740px){
+ .news-grid{grid-template-columns:1fr;gap:18px}
+ .news-media,.news-grid-home .news-media{height:230px}
+ .news-card-body{padding:24px}
+ .news-article-section{padding:42px 0 70px}
+ .news-article-media{aspect-ratio:4/3}
+ .news-article-copy{margin-top:28px}
+ .news-article-copy p{font-size:15px}
+}
