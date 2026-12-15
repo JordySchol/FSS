@@ -9,6 +9,7 @@
 
 
 
+  // SHAPE GEOMETRY: coordinates for the S, spine, brain, smile and other dot patterns.
   function buildHeroShapes(count){
     const range=(n)=>Array.from({length:n},(_,i)=>i);
     const mapPoint=(x,y)=>({x:220 + x*1.9,y:160 + y*1.65});
@@ -60,6 +61,7 @@
     ];
   }
 
+  // LOOPING HERO ANIMATION: continuously morph the homepage dots between recognizable shapes.
   function mountHeroMorph(){
     const hero = document.querySelector('.hero-visual');
     const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
@@ -148,6 +150,7 @@
     };
   }
 
+  // SCROLL SCENE: animate the larger concept illustration as visitors move down the home page.
   function mount(){
     cleanup();
     const heroCleanup = mountHeroMorph();
@@ -187,6 +190,7 @@
     let removed = false;
     let lastStage = -1;
 
+    // DRAW FRAME: place each dot at the interpolated position for the current scroll progress.
     function draw(progress, reduced=false){
       const form = reduced ? 1 : smooth(.075,.445,progress);
       const hush = reduced ? 0 : smooth(.705,.99,progress);
@@ -249,6 +253,7 @@
       hero.addEventListener('pointerleave',onPointerLeave);
     }
     update();
+    // TEARDOWN: remove listeners and cancel animation frames when changing pages.
     cleanup=()=>{
       removed=true;
       if(raf)window.cancelAnimationFrame(raf);
