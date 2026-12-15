@@ -122,6 +122,10 @@
     const segmentDuration=stageDuration+holdDuration;
     const blueIndices=[3,8,13,18];
     const brightIndices=[5,11,16];
+    // Cursor interaction is deliberately restrained so the constellation stays
+    // recognizable. All positions are in the SVG's 440 x 320 coordinate space.
+    const cursor={x:220,y:160,targetX:220,targetY:160,active:false,mix:0};
+    const svg=hero.querySelector('.hero-morph-svg');
 
     const setDot=(dot, point, extra=0, sizeMul=1)=>{
       dot.setAttribute('cx', point.x.toFixed(2));
@@ -138,8 +142,23 @@
       const dy=clamp((e.clientY-r.top)/r.height,0,1)-.5;
       hero.style.setProperty('--parallax-x',`${(dx*12).toFixed(2)}px`);
       hero.style.setProperty('--parallax-y',`${(dy*11).toFixed(2)}px`);
+      // Use the SVG's actual on-screen rectangle so cursor tracking stays aligned
+      // after responsive resizing, including the 1.5x larger hero constellation.
+      if(svg){
+        const box=svg.getBoundingClientRect();
+        if(box.width>0 && box.height>0){
+          cursor.targetX=clamp((e.clientX-box.left)/box.width,0,1)*440;
+          cursor.targetY=clamp((e.clientY-box.top)/box.height,0,1)*320;
+          if(!cursor.active && cursor.mix<.02){
+            cursor.x=cursor.targetX;
+            cursor.y=cursor.targetY;
+          }
+          cursor.active=true;
+        }
+      }
     };
     const onPointerLeave = () => {
+      cursor.active=false;
       hero.style.setProperty('--parallax-x','0px');
       hero.style.setProperty('--parallax-y','0px');
     };
@@ -164,6 +183,11 @@
       // Motion envelope is zero at both endpoints. This prevents the jump that
       // previously occurred when the moving dots entered or left their hold.
       const envelope=Math.sin(Math.PI*t)**2;
+      // A springy, slightly delayed mouse-follow with deterministic per-dot
+      // variation; it relaxes back to the unmodified shape after pointer exit.
+      cursor.mix+=((cursor.active?1:0)-cursor.mix)*.075;
+      cursor.x+=(cursor.targetX-cursor.x)*.105;
+      cursor.y+=(cursor.targetY-cursor.y)*.105;
       dots.forEach((dot,i)=>{
         const a=from[i],b=to[i];
         const dx=b.x-a.x,dy=b.y-a.y;
@@ -171,8 +195,22 @@
         const nx=dist>0.001?-dy/dist:0;
         const ny=dist>0.001?dx/dist:0;
         const curved=5.25*Math.sin(i*2.39996)*envelope;
-        const x=lerp(a.x,b.x,eased)+nx*curved;
-        const y=lerp(a.y,b.y,eased)+ny*curved;
+        let x=lerp(a.x,b.x,eased)+nx*curved;
+        let y=lerp(a.y,b.y,eased)+ny*curved;
+        if(cursor.mix>.001){
+          const towardX=cursor.x-x;
+          const towardY=cursor.y-y;
+          const distance=Math.hypot(towardX,towardY);
+          const influence=clamp(1-distance/390,0,1);
+          const personality=.72+.26*Math.sin(i*2.39996);
+          // Each dot approaches the pointer by a different amount, with a
+          // gentle orbital shimmer. Cap displacement to avoid flattening shapes.
+          const pull=cursor.mix*personality*influence*Math.min(62,distance*.32);
+          const swirl=cursor.mix*influence*(3+3*Math.sin(i*1.7+now*.0012));
+          const angle=now*.00165+i*2.39996;
+          x+=(distance>0.01?towardX/distance*pull:0)+Math.cos(angle)*swirl;
+          y+=(distance>0.01?towardY/distance*pull:0)+Math.sin(angle)*swirl;
+        }
         const accent=blueIndices.includes(i)?1.07:1;
         const bright=brightIndices.includes(i)?1.12:accent;
         // Radius breathing is continuous, but dots do not wobble in position.
