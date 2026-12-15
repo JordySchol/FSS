@@ -97,4 +97,11 @@ const motion=fs.readFileSync('motion.js','utf8');
 assert.ok(motion.includes('Math.sin(a)*20+8'),'Smile mouth must remain raised within face outline');
 assert.ok(app.includes("url:'https://en.juntendo.ac.jp/'"),'Juntendo should link to its English website');
 
+
+assert.ok(!app.includes('No sign-in. No data collection.'),'Avoid unqualified privacy claim');
+assert.ok(!app.includes('an automatically updated index'),'Do not promise unsynchronized citation index');
+assert.ok(app.includes("metricsConsent==='rejected'?'Disabled':'Not yet selected'"),'Privacy choice should distinguish unset and rejected');
+assert.ok(app.includes('OpenAlex can therefore receive normal request information'),'Privacy page should disclose live OpenAlex requests');
+assert.ok(html.includes('https://jordyschol.github.io/FSS/assets/fss-logo.png'),'Social preview image should use an absolute URL');
+
 console.log('FSS static site checks passed.');
