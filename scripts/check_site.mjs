@@ -21,6 +21,18 @@ assert.ok(app.includes("id:'issls-grant-2024'"),'Grant announcement missing');
 assert.ok(app.includes("id:'protocol-2025'"),'Protocol announcement missing');
 assert.ok(exists('assets/news/issls-clinical-grant-2024.webp'),'News photo missing');
 assert.ok(styles.includes('.news-grid'),'News styling missing');
+assert.ok(app.includes("when:'May 2025'"),'News dates should display month and year only');
+assert.ok(app.includes("when:'May 2024'"),'Grant date should display month and year only');
+for(const collaborator of ['Elisabetta de Rinaldis','Shota Tamagawa','Koichi Seto']){
+  assert.ok(app.includes("name:'"+collaborator+"'"),'Missing supporting contributor: '+collaborator);
+}
+assert.ok(app.includes("contactBox('team')"),'Team page contact form missing');
+assert.ok(app.includes("contactBox('researchers')"),'Researchers page contact form missing');
+assert.ok(app.includes('fss-contact-form'),'Contact form handler missing');
+assert.ok(app.includes('[FSS website] '),'Email draft must identify website source');
+assert.ok(styles.includes('.contributor-grid'),'Contributor layout missing');
+assert.ok(styles.includes('.contact-layout'),'Contact layout missing');
+
 const officialSources=JSON.parse(fs.readFileSync('data/official-sources.json','utf8')).sources;
 assert.ok(officialSources.length>=2,'Must maintain a list of official citation sources');
 const ids=new Set();
