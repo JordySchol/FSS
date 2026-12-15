@@ -104,4 +104,15 @@ assert.ok(app.includes("metricsConsent==='rejected'?'Disabled':'Not yet selected
 assert.ok(app.includes('OpenAlex can therefore receive normal request information'),'Privacy page should disclose live OpenAlex requests');
 assert.ok(html.includes('https://jordyschol.github.io/FSS/assets/fss-logo.png'),'Social preview image should use an absolute URL');
 
+
+assert.ok(styles.includes('/* HERO SYMBOL SCALE: 1.5x larger'),'Hero symbol scale rule missing');
+assert.ok(styles.includes('width:min(390px,calc(100% - 24px))'),'Desktop hero symbol must be 1.5x');
+assert.ok(styles.includes('width:min(345px,calc(100% - 14px))'),'Mobile symbol scaling rule missing');
+assert.ok(html.includes('styles.css?v=20261215-hero-150percent'),'Missing updated hero animation stylesheet reference');
+const snapshot=fs.readFileSync('data/literature.js','utf8');
+assert.ok(snapshot.includes('window.FSS_LITERATURE'),'Citation snapshot must contain a literature assignment');
+const syncSource=fs.readFileSync('scripts/sync_publications.py','utf8');
+assert.ok(syncSource.includes("for page in range(MAX_PAGES if API_KEY else 1)"),'Keyless daily citation refresh must remain available');
+assert.ok(syncSource.includes("'syncMode': 'keyed' if API_KEY else 'keyless_first_page'"),'Citation snapshot should expose sync mode');
+
 console.log('FSS static site checks passed.');
