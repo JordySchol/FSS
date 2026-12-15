@@ -711,3 +711,43 @@ h1,h2,h3,.pub-main h3,.news-card h3,.profile-info p,.pub-meta{
   .hero-visual{height:420px}
   .morph-viz{width:calc(100% - 10px);top:52px}
 }
+
+
+/* DIGITAL SURVEY: language-specific printable PDF beside the language selector. */
+.survey-tools{
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  align-items:stretch;
+  gap:10px;
+}
+.survey-tools .survey-language{width:100%;min-width:145px}
+.survey-printable{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:42px;
+  border:1px solid #cbd8f1;
+  border-radius:999px;
+  padding:9px 15px;
+  color:#153acf;
+  background:#f5f8ff;
+  font-size:13px;
+  font-weight:750;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .2s ease,border-color .2s ease;
+}
+.survey-printable:hover{background:#e7eeff;border-color:#a5bafb}
+.survey-printable:focus-visible{outline:3px solid #4e79ff;outline-offset:3px}
+@media(max-width:740px){
+  .survey-tools{width:100%;flex-direction:row;align-items:center;flex-wrap:wrap}
+  .survey-tools .survey-language{width:auto;min-width:145px;flex:0 0 auto}
+  .survey-printable{min-height:44px}
+}
+@media(max-width:380px){
+  .survey-tools{align-items:stretch}
+  .survey-tools .survey-language,.survey-printable{flex:1 1 100%;width:100%}
+}
+@media print{.survey-tools{display:none!important}}
