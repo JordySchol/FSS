@@ -201,11 +201,11 @@
           const towardX=cursor.x-x;
           const towardY=cursor.y-y;
           const distance=Math.hypot(towardX,towardY);
-          const influence=clamp(1-distance/390,0,1);
-          const personality=.72+.26*Math.sin(i*2.39996);
+          const influence=clamp(1-distance/430,0,1);
+          const personality=.82+.22*Math.sin(i*2.39996);
           // Each dot approaches the pointer by a different amount, with a
           // gentle orbital shimmer. Cap displacement to avoid flattening shapes.
-          const pull=cursor.mix*personality*influence*Math.min(62,distance*.32);
+          const pull=cursor.mix*personality*influence*Math.min(90,distance*.46);
           const swirl=cursor.mix*influence*(3+3*Math.sin(i*1.7+now*.0012));
           const angle=now*.00165+i*2.39996;
           x+=(distance>0.01?towardX/distance*pull:0)+Math.cos(angle)*swirl;
