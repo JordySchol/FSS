@@ -5,7 +5,8 @@ The curated source list lives in data/official-sources.json. Sources without
 a DOI are matched conservatively by exact title and publication year. If a
 source is not indexed, the output explicitly reports its missing coverage.
 
-OPENALEX_API_KEY=... python3 scripts/sync_publications.py
+python3 scripts/sync_publications.py  # limited, best-effort keyless first-page refresh
+OPENALEX_API_KEY=... python3 scripts/sync_publications.py  # full cursor pagination
 No credentials are written into the public website.
 """
 from __future__ import annotations
@@ -116,8 +117,7 @@ def normalize_work(work: dict) -> dict:
 
 def main() -> int:
     if not API_KEY:
-        print('OPENALEX_API_KEY is not set. Existing snapshot retained.')
-        return 0
+        print('OpenAlex API key not configured. Attempting a limited keyless first-page refresh.')
 
     config = json.loads(SOURCES.read_text(encoding='utf-8'))
     sources = config['sources']
@@ -157,14 +157,18 @@ def main() -> int:
     total = None
     source_work_ids = set(ids)
     official_dois = {str(s.get('doi') or '').lower() for s in sources if s.get('doi')}
-    for page in range(MAX_PAGES):
-        response = get_json('/works', {
+    for page in range(MAX_PAGES if API_KEY else 1):
+        # A verified OpenAlex key is needed for reliable cursor paging beyond page one.
+        # Keyless mode uses one non-cursor request, avoiding an empty permanent index.
+        parameters = {
             'filter': 'cites:' + '|'.join(ids),
             'sort': 'publication_date:desc',
             'per_page': 100,
-            'cursor': cursor,
             'select': 'id,display_name,publication_year,publication_date,doi,authorships,primary_location,referenced_works',
-        })
+        }
+        if API_KEY:
+            parameters['cursor'] = cursor
+        response = get_json('/works', parameters)
         total = (response.get('meta') or {}).get('count')
         works = response.get('results') or []
         for work in works:
@@ -189,22 +193,24 @@ def main() -> int:
 
     result.sort(key=lambda item: item.get('publication_date', ''), reverse=True)
     unresolved = [c for c in coverage if not c['indexed']]
+    truncated = bool(total is not None and total > len(result))
     payload = {
         'source': 'OpenAlex',
         'baseDoi': sources[0].get('doi') or '',
         'sourceIds': [s['id'] for s in sources],
         'sourceCoverage': coverage,
         'lastUpdated': datetime.now(timezone.utc).isoformat(),
-        'status': 'partial' if unresolved else 'ok',
+        'status': 'partial' if unresolved or truncated else 'ok',
+        'syncMode': 'keyed' if API_KEY else 'keyless_first_page',
         'totalReported': total,
-        'truncated': bool(total is not None and total > len(result)),
+        'truncated': truncated,
         'works': result,
     }
     content = '/* AUTO-GENERATED. Do not edit manually. */\nwindow.FSS_LITERATURE = ' + json.dumps(payload, indent=2, ensure_ascii=False) + ';\n'
     temporary = OUTPUT.with_suffix('.tmp')
     temporary.write_text(content, encoding='utf-8')
     temporary.replace(OUTPUT)
-    print(f'Updated {OUTPUT}: {len(result)} unique citing works across {len(resolved)}/{len(sources)} sources')
+    print(f'Updated {OUTPUT}: {len(result)} unique citing works across {len(resolved)}/{len(sources)} sources (mode: {payload["syncMode"]})')
     if unresolved:
         print('Source coverage incomplete:', ', '.join(s['id'] for s in unresolved))
     return 0
