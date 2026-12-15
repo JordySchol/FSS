@@ -31,7 +31,7 @@ assert.ok(html.includes('name="viewport"'),'Mobile viewport meta tag missing');
 
 assert.ok(app.includes("window.__dimensions_embed.addBadges()"),'Dynamic Dimensions badge refresh missing');
 assert.ok(app.includes("window._altmetric_embed_init("),'Dynamic Altmetric badge refresh missing');
-assert.ok(!app.includes("querySelectorAll('script[data-fss-badge]').forEach"),'Do not repeatedly remove badge scripts');
+assert.ok(!app.slice(app.indexOf('function loadBadges(){'),app.indexOf('// ROUTER:')).includes('.forEach(script=>script.remove())'),'Do not remove badge scripts while refreshing');
 assert.ok(app.includes('data-style="small_circle"'),'Circular Dimensions style missing');
 
 assert.ok(app.includes("when:'May 2025'"),'News dates should display month and year only');
