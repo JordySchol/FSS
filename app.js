@@ -187,7 +187,7 @@
 
   // NEWS CONTENT: chronologically ordered milestones. Event dates and publication dates differ.
   const fssNews = [
-    {id:'protocol-2025',date:'2025-05-22',when:'22 May 2025',type:'Publication',
+    {id:'protocol-2025',date:'2025-05',when:'May 2025',type:'Publication',
      title:'The Forgotten Spine Score study protocol is published',
      intro:'Our international team published the study protocol for a new patient-centered outcome measure after lumbar spine fusion.',
      image:null,source:'https://doi.org/10.3389/fsurg.2025.1547829',sourceLabel:'Read the open-access article',
@@ -196,14 +196,14 @@
        'Inspired by the Forgotten Joint Score, the FSS complements established pain and disability measures by exploring a distinct aspect of recovery. The protocol describes development, patient feedback and a multi-institutional validation study in Italy and Japan, including comparison with the Oswestry Disability Index.',
        'Luca Ambrosio and Jordy Schol share first authorship; Daisuke Sakai and Gianluca Vadalà are corresponding authors. This is a publication of the study protocol, rather than the final validation results.'
      ]},
-    {id:'issls-grant-2024',date:'2024-05-27',when:'May 2024',type:'Research funding',
+    {id:'issls-grant-2024',date:'2024-05',when:'May 2024',type:'Research funding',
      title:'The FSS project receives the 2024 ISSLS Clinical Science Research Grant',
      intro:'Luca Ambrosio and Jordy Schol received the ISSLS Clinical Science Research Grant, sponsored by Medtronic, to develop a new patient-centered outcome measure for lumbar fusion surgery.',
      image:'assets/news/issls-clinical-grant-2024.webp',
      source:'https://www.issls.org/issls-clinical-science-research-grant',sourceLabel:'View the ISSLS grant',
      paragraphs:[
        'The International Society for the Study of the Lumbar Spine (ISSLS) awarded its 2024 Clinical Science Research Grant to Luca Ambrosio and Jordy Schol for the proposal “The ‘forgotten spine’ as the ultimate goal in fusion surgery: towards the development of a patient-centered outcome measure.” The grant was sponsored by Medtronic.',
-       'The grant was announced during the ISSLS Fellowship Awards Ceremony at the 2024 annual meeting in Milan, Italy (27–31 May 2024). The research brings together collaborators in Rome, Italy, and Japan.',
+       'The grant was announced during the ISSLS Fellowship Awards Ceremony at the May 2024 annual meeting in Milan, Italy. The research brings together collaborators in Rome, Italy, and Japan.',
        'The funded work aims to establish the Forgotten Spine Score as a patient-reported measure of awareness of the operated spine during everyday life, complementing conventional assessments of pain and disability.'
      ]}
   ];
@@ -258,15 +258,82 @@
       </a>
     </article>`;
   }
+  // ADDITIONAL CONTRIBUTORS: acknowledged below the four founding team members.
+  // These are compact mentions rather than individual profile pages.
+  const contributors=[
+    {name:'Elisabetta de Rinaldis',initials:'ER',detail:'Research collaborator',linkedin:'https://www.linkedin.com/in/elisabetta-de-rinaldis-106364222/'},
+    {name:'Shota Tamagawa',initials:'ST',detail:'Research collaborator',linkedin:'https://www.linkedin.com/in/shota-tamagawa-b96885355/'},
+    {name:'Koichi Seto',initials:'KS',detail:'Supporting contributor',linkedin:''}
+  ];
+  function contributorSection(){
+    return \`<section class="section-sm contributor-section"><div class="container">
+      <div class="heading-row"><div>\${labelTop('With appreciation')}<h2>Contributors <span class="blue">& collaborators.</span></h2></div>
+      <p>We also acknowledge people who have supported the wider FSS initiative. These mentions are distinct from the four founding researcher roles above.</p></div>
+      <div class="contributor-grid">\${contributors.map(p=>\`<article class="contributor-card">
+        <div class="contributor-initials" aria-hidden="true">\${safe(p.initials)}</div>
+        <div class="contributor-copy"><h3>\${safe(p.name)}</h3><span>\${safe(p.detail)}</span></div>
+        \${p.linkedin?\`<a href="\${safe(p.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile for \${safe(p.name)}">LinkedIn ↗</a>\`:''}
+      </article>\`).join('')}</div>
+      </div></section>\`;
+  }
+
+  // SERVERLESS FSS CONTACT: starts a local mail draft, never receives messages.
+  // Address character arrays deter simple email scraping, but cannot prevent
+  // determined scraping. For stronger protection a verified email relay is needed.
+  const contactEmails={
+    jordy:[115,99,104,111,108,46,106,111,114,100,121,64,103,109,97,105,108,46,99,111,109],
+    luca:[108,46,97,109,98,114,111,115,105,111,64,112,111,108,105,99,108,105,110,105,99,111,99,97,109,112,117,115,46,105,116],
+    gianluca:[103,46,118,97,100,97,108,97,64,112,111,108,105,99,108,105,110,105,99,111,99,97,109,112,117,115,46,105,116],
+    sakai:[100,97,105,115,97,107,97,105,64,105,115,46,105,99,99,46,117,45,116,111,107,97,105,46,97,99,46,106,112]
+  };
+  function contactBox(context){
+    return \`<section class="section contact-section" id="contact-fss"><div class="container">
+      <div class="contact-layout"><div class="contact-intro">
+        \${labelTop('Contact the FSS team')}
+        <h2>Have a question?<br><span class="blue">Let’s collaborate.</span></h2>
+        <p>Interested in using, translating or validating the Forgotten Spine Score? Contact the research team about partnerships, permissions or scientific questions.</p>
+        <div class="contact-privacy"><strong>Private by design</strong><p>This form prepares an email in your own mail application. It does not submit or store anything on this website. You will review and send the message yourself.</p></div>
+      </div>
+      <form id="fss-contact-form" class="contact-form" data-origin="\${safe(context)}">
+        <label for="contact-recipient">Who would you like to contact?</label>
+        <select id="contact-recipient" name="recipient" required>
+          <option value="jordy">Jordy Schol (FSS coordination)</option>
+          <option value="luca">Luca Ambrosio</option>
+          <option value="gianluca">Gianluca Vadalà</option>
+          <option value="sakai">Daisuke Sakai</option>
+          <option value="all">All four founding researchers</option>
+        </select>
+        <label for="contact-topic">Reason for getting in touch</label>
+        <select id="contact-topic" name="topic" required>
+          <option value="Collaboration inquiry">Research collaboration</option>
+          <option value="Translation inquiry">Questionnaire translation</option>
+          <option value="Permission inquiry">Permissions and use</option>
+          <option value="Scientific question">Scientific question</option>
+          <option value="General inquiry">Other question</option>
+        </select>
+        <div class="contact-two-fields">
+          <div><label for="contact-name">Your name</label><input id="contact-name" name="name" required maxlength="100" autocomplete="name" placeholder="Name"></div>
+          <div><label for="contact-email">Your email</label><input id="contact-email" name="email" type="email" required maxlength="150" autocomplete="email" placeholder="you@example.com"></div>
+        </div>
+        <label for="contact-message">Your message</label>
+        <textarea id="contact-message" name="message" required minlength="10" maxlength="3000" rows="5" placeholder="Tell us a little about your inquiry..."></textarea>
+        <div class="contact-trap" aria-hidden="true"><label for="contact-company-url">Leave this field blank</label><input id="contact-company-url" name="company_url" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-primary contact-submit" type="submit">Compose email ↗</button>
+        <p class="contact-explainer">Your email app will open with the message and an [FSS website] subject prefix. Please press Send in your email app to deliver it.</p>
+        <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite"></p>
+      </form>
+      </div></div></section>\`;
+  }
   function team(){return `${pageHero('Inventors & research team','The people behind <span class="blue">the FSS.</span>','Developed through a cross-border collaboration between Italy and Japan. Meet the two questionnaire developers and the senior investigators who have helped shape the initiative.')}
     <section class="section"><div class="container"><div class="heading-row"><div>${labelTop('Meet the researchers')}<h2>International by nature.<br><span class="blue">Patient-centered by purpose.</span></h2></div><p>Our founding publication identifies Luca Ambrosio and Jordy Schol as the questionnaire developers and co-first authors, with Gianluca Vadalà and Daisuke Sakai as corresponding senior authors.</p></div><div class="team-grid">${people.map(teamCard).join('')}</div></div></section>
+    ${contributorSection()}
     <section class="section section-soft"><div class="container"><div class="heading-row"><div>${labelTop('Collaborating institutions')}<h2>Research across <span class="blue">Italy and Japan.</span></h2></div><p>Research sites and affiliated institutions identified in the original 2025 FSS protocol.</p></div><div class="card-grid">${institutions.map(inst=>`<article class="feature-card"><div class="feature-icon">⌂</div><h3>${safe(inst.name)}</h3><p>${safe(inst.detail)} · FSS research collaboration</p><a class="text-link" ${external(inst.url)}>Institution website ↗</a></article>`).join('')}</div></div></section>
-    <section class="section" id="societies-support"><div class="container"><div class="heading-row"><div>${labelTop('Scientific societies & support')}<h2>Building the reach of <span class="blue">the FSS.</span></h2></div><p>Different forms of support help advance the research and make FSS resources accessible internationally.</p></div><div class="society-grid">${societies.map(org=>`<article class="society-card"><span class="society-role">${safe(org.role)}</span><h3>${safe(org.name)}</h3><p class="society-full">${safe(org.fullName)}</p><p>${safe(org.detail)}</p><a class="text-link" ${external(org.url)}>Explore ${safe(org.name)} ↗</a></article>`).join('')}</div><p class="society-note">Funding, dissemination and translation support are distinct contributions. Listing a society does not imply approval or endorsement of every page or use of this website.</p></div></section>`;}
+    <section class="section" id="societies-support"><div class="container"><div class="heading-row"><div>${labelTop('Scientific societies & support')}<h2>Building the reach of <span class="blue">the FSS.</span></h2></div><p>Different forms of support help advance the research and make FSS resources accessible internationally.</p></div><div class="society-grid">${societies.map(org=>`<article class="society-card"><span class="society-role">${safe(org.role)}</span><h3>${safe(org.name)}</h3><p class="society-full">${safe(org.fullName)}</p><p>${safe(org.detail)}</p><a class="text-link" ${external(org.url)}>Explore ${safe(org.name)} ↗</a></article>`).join('')}</div><p class="society-note">Funding, dissemination and translation support are distinct contributions. Listing a society does not imply approval or endorsement of every page or use of this website.</p></div></section>${contactBox('team')}`;}
   function profile(id){const p=people.find(person=>person.id===id);if(!p)return notFound();return `<section class="profile-hero"><div class="container"><p><a href="#/team" class="small" style="color:var(--blue);font-weight:800">← Back to the team</a></p><div class="profile-grid"><div class="profile-avatar"><span>${safe(p.initials)}</span><img class="team-photo ${p.photoFlip?'team-photo-flip':''}" src="${safe(p.photo)}" alt="Portrait of ${safe(p.name)}" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:2;display:block;${p.photoFlip?'transform:scaleX(-1);':''}" onerror="this.remove()"></div><div><span class="role-tag">${safe(p.label)}</span><h1>${safe(p.name)}</h1><p class="profile-institution">${safe(p.institution)}</p><p>${safe(p.bio)}</p><div class="actions"><a class="btn btn-primary" ${external(p.link)}>View published FSS protocol ↗</a><a class="btn btn-ghost" href="${safe(p.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a class="btn btn-ghost" href="${safe(p.researchGate)}" target="_blank" rel="noopener noreferrer">ResearchGate ↗</a><a class="btn btn-ghost" href="#/team">Meet the full team →</a></div></div></div></div></section><section class="section"><div class="container profile-info"><div>${labelTop('Contribution to FSS')}<h2>People, science & patient outcomes.</h2><p class="lead">${safe(p.contribution)}</p><p>The first published FSS study protocol lists the four featured researchers within a broader multi-institutional author team. This page highlights their connection to the FSS, not a complete professional biography.</p></div><div>${labelTop('At a glance')}<div class="related-links" style="margin-top:20px"><a href="#/concept">About the FSS concept ↗</a><a href="#/publications">Explore the publications ↗</a><a href="#/questionnaires">Find the questionnaire ↗</a></div></div></div></section>`;}
   // FOR RESEARCHERS: scientific-use information and implementation cautions.
   function researchers(){return `${pageHero('For clinicians & researchers','Make the FSS <span class="blue">part of the conversation.</span>','Resources for investigators who want to understand, cite, translate or evaluate the Forgotten Spine Score in their studies.')}
    <section class="section"><div class="container"><div class="research-panel"><div class="content-card"><div class="feature-icon">↧</div><h3>Download official questionnaire files</h3><p>Use the developer-supplied English, Italian and Japanese PDFs. Check applicable permissions, versions and language-specific validation evidence before study implementation.</p><a href="#/questionnaires">Access the files ↗</a></div><div class="content-card"><div class="feature-icon">◎</div><h3>Cite the original FSS study</h3><p>Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. <em>Front Surg.</em> 2025;12:1547829.</p><a ${external(DOI_URL)}>DOI: ${DOI} ↗</a></div><div class="content-card"><div class="feature-icon">↗</div><h3>Follow the FSS literature</h3><p>The publications page distinguishes peer-reviewed work, conference abstracts, and articles citing official FSS publications. The automatic index uses OpenAlex.</p><a href="#/publications">Open the publication library ↗</a></div><div class="content-card"><div class="feature-icon">＋</div><h3>Contribute a translation or study</h3><p>Translation requires conceptual equivalence and appropriate cultural adaptation. New translations and validation studies should be reviewed before being labeled official or validated.</p><a href="#/team">Find the FSS team ↗</a></div></div></div></section>
-   <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Digital assessment policy')}<h2>Private by default.</h2><p>The public survey is a self-assessment. It does not transmit answers to a server, create identifiable patient records or provide clinical advice.</p><p>Research data collection requires a separate protocol, appropriate consent, ethics review, secure storage and an approved scoring specification.</p></div><div class="notice"><strong>Scoring safeguard:</strong> The original study protocol and the supplied PDF questionnaires do not themselves establish a complete, published scoring and missing-data specification for this website. The digital form therefore labels its calculated 0–100 figure as an <em>exploratory index</em>, not as a validated official FSS score. No diagnostic thresholds are applied.</div></div></section>`;}
+   <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Digital assessment policy')}<h2>Private by default.</h2><p>The public survey is a self-assessment. It does not transmit answers to a server, create identifiable patient records or provide clinical advice.</p><p>Research data collection requires a separate protocol, appropriate consent, ethics review, secure storage and an approved scoring specification.</p></div><div class="notice"><strong>Scoring safeguard:</strong> The original study protocol and the supplied PDF questionnaires do not themselves establish a complete, published scoring and missing-data specification for this website. The digital form therefore labels its calculated 0–100 figure as an <em>exploratory index</em>, not as a validated official FSS score. No diagnostic thresholds are applied.</div></div></section>${contactBox('researchers')}`;}
   function notFound(){return `${pageHero('Page not found','We could not find <span class="blue">that page.</span>','The page may have moved or the address may be incorrect.')}<section class="section-sm"><div class="container"><a class="btn btn-primary" href="#/">Return to the homepage →</a></div></section>`;}
 
   // DIGITAL SURVEY: translations, question navigation, answers and completion progress.
@@ -423,6 +490,31 @@
     if(e.target.closest('#export-csv')){exportCSV();return;}
     if(e.target.closest('#print-survey')){window.print();return;}
   });
+  // CONTACT FORM: a mailto draft, not a server submission. Sender must press Send.
+  document.addEventListener('submit',event=>{
+    if(event.target.id!=='fss-contact-form')return;
+    event.preventDefault();
+    const form=event.target;
+    const feedback=form.querySelector('#contact-feedback');
+    const data=new FormData(form);
+    if(String(data.get('company_url')||'').trim())return; // Hidden honeypot.
+    const selected=String(data.get('recipient')||'jordy');
+    const keys=selected==='all'?['jordy','luca','gianluca','sakai']:[selected];
+    if(keys.some(key=>!contactEmails[key]))return;
+    const to=keys.map(key=>contactEmails[key].map(c=>String.fromCharCode(c)).join('')).join(',');
+    const topic=String(data.get('topic')||'Inquiry').slice(0,80);
+    const senderName=String(data.get('name')||'').trim().slice(0,100);
+    const senderEmail=String(data.get('email')||'').trim().slice(0,150);
+    const message=String(data.get('message')||'').trim().slice(0,3000);
+    if(!senderName||!senderEmail||message.length<10){feedback.textContent='Please complete all fields.';return;}
+    const origin='https://jordyschol.github.io/FSS/#/'+(form.dataset.origin==='team'?'team':'researchers');
+    const subject='[FSS website] '+topic;
+    const body=['FSS website inquiry', '', 'From: '+senderName, 'Reply to: '+senderEmail,
+      'Topic: '+topic,'',message,'','Source: '+origin,'','Please reply to the sender address above.'].join('\n');
+    feedback.textContent='Your email application should open with a draft. Please review and send it there. If nothing happens, check your browser’s default email handler.';
+    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  });
+
   document.addEventListener('change',e=>{
     if(e.target.matches('#survey-language')){state.locale=e.target.value;render();return;}
     if(e.target.matches('input[name="fss-response"]')){state.answers[surveyData.items[state.index].id]=Number(e.target.value);$('#survey-error').textContent='';return;}
