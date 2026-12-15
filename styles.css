@@ -207,3 +207,39 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
 /* Initials remain underneath each photograph as a fallback if remote hosts block images. */
 .person-avatar:has(.team-photo) span,.profile-avatar:has(.team-photo) span{z-index:0}
 .profile-avatar .team-photo{object-position:center 18%}
+
+/* TEAM CARD FIX (December 2026): the photograph occupies the entire portrait panel.
+   Previously a cached layout could put the initials above the picture. */
+.person-card .person-avatar{
+  position:relative;
+  display:block;
+  height:255px;
+  overflow:hidden;
+  isolation:isolate;
+  background:#e6ecff;
+}
+.person-card .person-avatar::before{z-index:0}
+.person-card .person-avatar>span{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  z-index:0;
+}
+.person-card .person-avatar>img.team-photo,
+.profile-avatar>img.team-photo{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  z-index:2!important;
+  display:block!important;
+}
+.person-card .person-avatar>img.team-photo{object-position:center 24%!important}
+.profile-avatar>img.team-photo{object-position:center 20%!important}
+.person-card .person-avatar>img.team-photo-flip,
+.profile-avatar>img.team-photo-flip{transform:scaleX(-1)!important}
+@media(max-width:740px){
+  .person-card .person-avatar{height:235px}
+}
