@@ -152,11 +152,11 @@
   }
   function publicationCard(item){
     const href=(item.doi && /^10\.\d{4,9}\//.test(item.doi))?`https://doi.org/${encodeURI(item.doi)}`:(item.url||'');
-    return `<article class="pub-card"><div class="pub-row"><div class="pub-main"><span class="tag ${item.kind==='Conference abstract'?'outline':''}">${safe(item.kind||'Citing publication')}</span><h3><a ${external(href)}>${safe(item.title||'Untitled publication')} ↗</a></h3><p class="pub-meta"><span>${safe(item.authors||'')}</span><span>· ${safe(item.venue||'Journal not indexed')}</span><span>· ${safe(item.year||'')}</span></p>${item.detail?`<p class="small muted">${safe(item.detail)}</p>`:''}${languageBadges(item)}${item.doi?`<a class="pub-doi" ${external(href)}>DOI: ${safe(item.doi)}</a>`:''}</div>${badgeBlock(item.doi)}</div></article>`;
+    return `<article class="pub-card"><div class="pub-row"><div class="pub-main"><span class="tag ${item.kind==='Conference abstract'?'outline':''}">${safe(item.kind||'Citing publication')}</span><h3><a ${external(href)}>${safe(item.title||'Untitled publication')} ↗</a></h3><p class="pub-meta"><span>${safe(item.authors||'')}</span><span>· ${safe(item.venue||'Journal not indexed')}</span><span>· ${safe(item.year||'')}</span></p>${item.detail?`<p class="small muted">${safe(item.detail)}</p>`:''}${languageBadges(item)}${item.kind==='Citing publication'&&item.citesOfficial?.length?`<p class="small muted pub-cites">Cites: ${item.citesOfficial.map(id=>safe(official.find(source=>source.id===id)?.kind||'Official FSS research')).join(' · ')}</p>`:''}${item.doi?`<a class="pub-doi" ${external(href)}>DOI: ${safe(item.doi)}</a>`:''}</div>${badgeBlock(item.doi)}</div></article>`;
   }
   // CITATION DATA: adapt OpenAlex records into consistent publication cards.
   function normalizeCiting(work){
-    return {kind:'Citing publication',title:work.title||work.display_name||'',authors:work.authors||'',venue:work.venue||'',year:work.year||work.publication_year||'',doi:(work.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//i,''),url:work.url||work.id||'',detail:''};
+    return {kind:'Citing publication',title:work.title||work.display_name||'',authors:work.authors||'',venue:work.venue||'',year:work.year||work.publication_year||'',doi:(work.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//i,''),url:work.url||work.id||'',detail:'',citesOfficial:work.citesOfficial||[]};
   }
   function filterPubl(items){
     const q=state.pubSearch.trim().toLowerCase();
