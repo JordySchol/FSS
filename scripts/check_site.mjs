@@ -132,6 +132,14 @@ for(const name of ['FSS-English-1.0-2026.pdf','FSS-Italian-1.0-2026.pdf','FSS-Ja
 assert.ok(app.includes('${printableSurveyLink()}'),'Survey header must display printable PDF link');
 assert.ok(styles.includes('.survey-tools'),'Survey printable PDF layout missing');
 assert.ok(styles.includes('.survey-printable'),'Survey printable PDF styling missing');
-assert.ok(html.includes('app.js?v=20261215-survey-printable'),'Survey JS cache invalidation missing');
+assert.ok(html.includes('app.js?v=20261215-four-fss-domains'),'Updated website JS cache invalidation missing');
+
+
+assert.ok(app.includes("domainCard('01','Everyday awareness'"),'General activities domain missing');
+assert.ok(app.includes("domainCard('02','Movement & household activities'"),'Movement/household domain missing');
+assert.ok(app.includes("domainCard('03','Lifting & carrying'"),'Carrying/lifting domain missing');
+assert.ok(app.includes("domainCard('04','Social life & activities'"),'Social activities domain missing');
+assert.ok(styles.includes('.domain-grid{display:grid;grid-template-columns:repeat(4'),'Four-domain responsive card styling missing');
+assert.ok(app.includes('class="domain-cta"'),'One shared questionnaire link missing');
 
 console.log('FSS static site checks passed.');
