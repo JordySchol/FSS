@@ -683,3 +683,31 @@ h1,h2,h3,.pub-main h3,.news-card h3,.profile-info p,.pub-meta{
   .page-hero h1,.hero h1,.pub-main h3,.news-card h3{overflow-wrap:anywhere}
   .summary-detail{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
+
+
+/* HERO SYMBOL SCALE: 1.5x larger than the original 260 x 250 constellation.
+   Expand the full SVG rather than individual dots so symbols keep their proportions. */
+.morph-viz{
+  top:62px;
+  width:min(390px,calc(100% - 24px));
+  height:375px;
+  transform:translateX(-50%);
+}
+@media(max-width:740px){
+  .hero-visual{height:445px;max-width:100%}
+  .morph-viz{
+    top:58px;
+    width:min(345px,calc(100% - 14px));
+    height:321px;
+    transform:translateX(-50%) scale(.92);
+    transform-origin:top center;
+  }
+}
+@media(max-width:470px){
+  .hero-visual{height:435px}
+  .morph-viz{top:55px}
+}
+@media(max-width:360px){
+  .hero-visual{height:420px}
+  .morph-viz{width:calc(100% - 10px);top:52px}
+}
