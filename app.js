@@ -74,7 +74,7 @@
   const institutions = [
     {name:'Campus Bio-Medico',logo:'https://www.logotypes101.com/logos/790/2A98F920CAA55D650F9FBC6BF56A9D5E/campus_biomedico_di_roma.png',detail:'University of Rome · Italy',url:'https://www.unicampus.it/en/'},
     {name:'Tokai University',logo:'https://i.pinimg.com/736x/a5/61/3b/a5613b75f659ff7e4b583adaf0c94f71.jpg',detail:'School of Medicine · Japan',url:'https://www.u-tokai.ac.jp/'},
-    {name:'Juntendo University',logo:'https://www.juntendo.ac.jp/assets/thumbnails/thumb-2000xauto-12278-file.png',detail:'Graduate School of Medicine · Japan',url:'https://www.juntendo.ac.jp/english/'}
+    {name:'Juntendo University',logo:'https://www.juntendo.ac.jp/assets/thumbnails/thumb-2000xauto-12278-file.png',detail:'Graduate School of Medicine · Japan',url:'https://en.juntendo.ac.jp/'}
   ];
   // SCIENTIFIC SOCIETIES: funding and outreach acknowledgements, kept separate from institutions.
   const societies = [
