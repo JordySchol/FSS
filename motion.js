@@ -180,10 +180,17 @@
       const radius=125 + Math.sqrt((i+.5)/dots.length)*220;
       return {x:500+Math.cos(angle)*radius*1.13,y:397+Math.sin(angle)*radius*.85};
     });
-    const quiet = settled.map((point,i) => ({
-      x:515+(point.x-515)*.52 + Math.sin(i*1.7)*12,
-      y:399+(point.y-399)*.52 + Math.cos(i*1.3)*12
-    }));
+    // FINAL STAGE: position dots around a clean ring centered on the target artwork.
+    // Change ringRadius to match a different concentric background circle.
+    const ringCenter = {x:515, y:399};
+    const ringRadius = 170;
+    const quiet = dots.map((_,i) => {
+      const angle = -Math.PI / 2 + i * 2 * Math.PI / dots.length;
+      return {
+        x: ringCenter.x + Math.cos(angle) * ringRadius,
+        y: ringCenter.y + Math.sin(angle) * ringRadius
+      };
+    });
 
     const isBlue = i => [4,11,19,25].includes(i);
     let raf = 0;
@@ -193,7 +200,7 @@
     // DRAW FRAME: place each dot at the interpolated position for the current scroll progress.
     function draw(progress, reduced=false){
       const form = reduced ? 1 : smooth(.075,.445,progress);
-      const hush = reduced ? 0 : smooth(.705,.99,progress);
+      const hush = reduced ? 0 : smooth(.64,.92,progress);
       dots.forEach((dot,i) => {
         const p0=scattered[i],p1=settled[i],p2=quiet[i];
         const x=lerp(lerp(p0.x,p1.x,form),p2.x,hush);
