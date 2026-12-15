@@ -1,0 +1,4 @@
+# Development-stage FSS website: request that compliant crawlers stay out.
+# IMPORTANT: robots.txt is advisory, not access control, and public files remain public.
+User-agent: *
+Disallow: /
