@@ -74,4 +74,14 @@ assert.ok(exists('assets/fss-logo-footer.svg'),'Missing footer-specific logo');
 const footerLogo=fs.readFileSync('assets/fss-logo-footer.svg','utf8');
 assert.ok(footerLogo.includes('id="white-letters"') && footerLogo.includes('id="blue-dots"'),'Footer logo must preserve blue dots and recolor lettering');
 
+
+assert.ok(app.includes("const CONSENT_KEY='fss-optional-metrics-consent-v1'"),'Consent storage key missing');
+assert.ok(app.includes("function metricsAllowed()"),'Metric consent gate missing');
+assert.ok(app.includes("if(!metricsAllowed())return;"),'Badge script consent guard missing');
+assert.ok(app.includes("else if(route==='privacy')html=privacyPage()"),'Privacy page route missing');
+assert.ok(html.includes('href="#/privacy"'),'Footer privacy link missing');
+assert.ok(html.includes('data-open-consent'),'Footer privacy settings link missing');
+assert.ok(styles.includes('.fss-consent-actions'),'Consent controls styling missing');
+assert.ok(app.includes("metricsConsent='unset'"),'Unknown consent must default to opt-out');
+
 console.log('FSS static site checks passed.');
