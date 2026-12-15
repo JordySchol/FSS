@@ -263,14 +263,14 @@
   const contributors=[
     {name:'Elisabetta de Rinaldis',initials:'ER',detail:'Research collaborator',linkedin:'https://www.linkedin.com/in/elisabetta-de-rinaldis-106364222/'},
     {name:'Shota Tamagawa',initials:'ST',detail:'Research collaborator',linkedin:'https://www.linkedin.com/in/shota-tamagawa-b96885355/'},
-    {name:'Koichi Seto',initials:'KS',detail:'Supporting contributor',linkedin:''}
+    {name:'Koichi Seto',initials:'KS',detail:'Supporting contributor',linkedin:'',photo:'assets/team/koichi-seto.webp'}
   ];
   function contributorSection(){
     return `<section class="section-sm contributor-section"><div class="container">
       <div class="heading-row"><div>${labelTop('With appreciation')}<h2>Contributors <span class="blue">& collaborators.</span></h2></div>
       <p>We also acknowledge people who have supported the wider FSS initiative. These mentions are distinct from the four founding researcher roles above.</p></div>
       <div class="contributor-grid">${contributors.map(p=>`<article class="contributor-card">
-        <div class="contributor-initials" aria-hidden="true">${safe(p.initials)}</div>
+        <div class="contributor-initials" aria-hidden="true">${p.photo?`<img class="contributor-photo" src="${safe(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:safe(p.initials)}</div>
         <div class="contributor-copy"><h3>${safe(p.name)}</h3><span>${safe(p.detail)}</span></div>
         ${p.linkedin?`<a href="${safe(p.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile for ${safe(p.name)}">LinkedIn ↗</a>`:''}
       </article>`).join('')}</div>
