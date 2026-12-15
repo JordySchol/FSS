@@ -13,6 +13,18 @@ A responsive, static, multilingual FSS website. No framework, build step, databa
 - **Take the FSS:** all 18 questions, English/Italian/Japanese, responsive one-at-a-time interface, N/A selection, progress indicator, CSV export and print summary. No patient responses are transmitted or stored by the website.
 - **For researchers:** study details, citation, translation and implementation cautions.
 
+## Keeping the FSS publication index current
+
+The **Official research & studies** section and the **Research citing the FSS** section are linked. The website tracks every official work as a possible OpenAlex citation source, rather than following only the original 2025 protocol.
+
+- `data/official-sources.json` is the maintained list of source IDs, titles, publication years, DOIs (when available), and questionnaire languages.
+- `app.js` is the presentation list for those studies. Its IDs and survey languages should match the JSON file.
+- `scripts/sync_publications.py` resolves the listed sources in OpenAlex and searches for articles citing **any** indexed source. Results are deduplicated and official papers are not included as their own citing publications.
+- Records without a DOI, including some conference abstracts, are matched only when an OpenAlex result has the same normalized title and year. Unresolved sources are reported as **partial coverage**, not as zero citations.
+- `data/literature.js` is an automatically generated snapshot. The scheduled workflow updates it when `OPENALEX_API_KEY` is configured in GitHub repository Actions secrets. Without an API key, the website attempts a limited live preview instead.
+
+Survey language chips (🇬🇧 English, 🇮🇹 Italian, 🇯🇵 Japanese) label the **languages included in each study**. They do not imply validation status. Add or update the `languages` field in both the official source configuration and presentation data after verifying the publication. The publication search box matches title, author, year, journal, type, and language names or codes.
+
 ## Website code guide (start here)
 
 This is a static HTML/CSS/JavaScript website. Comments inside the source files identify the parts you are most likely to edit. Changes to `main` will update GitHub Pages once it is configured.
