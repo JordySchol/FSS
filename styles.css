@@ -409,3 +409,159 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.15}h1{f
   object-fit:contain;
 }
 .footer-brand strong{color:#fff}
+
+
+/* RESPONSIVE PASS (Dec 2026)
+   Center both third-party impact badges independently of their rendered size.
+   These containers apply to circular Altmetric and circular Dimensions badges. */
+.badge-stack{
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  gap:18px;
+  text-align:center;
+  min-width:0;
+}
+.badge-stack>div{
+  width:100%;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:7px;
+}
+.badge-stack .badge-label{display:block;text-align:center;line-height:1.35}
+.badge-stack .badge-item{
+  width:100%;
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.badge-item .altmetric-embed,
+.badge-item .__dimensions_badge_embed__{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:fit-content;
+  max-width:100%;
+  margin-inline:auto;
+}
+.badge-item iframe,.badge-item img,.badge-item svg{
+  max-width:100%;
+  margin-inline:auto;
+}
+.badge-placeholder{text-align:center;overflow-wrap:anywhere}
+
+/* Flexible layouts and long scientific titles must not force horizontal scrolling. */
+#app,.container,.section,.section-sm,.hero-grid,.heading-row,.pub-card,.pub-row,.pub-main,
+.profile-grid,.profile-info,.contact-layout,.contact-form,.news-card,.news-card-body,
+.card-grid,.research-panel,.footer-grid{min-width:0}
+h1,h2,h3,.pub-main h3,.news-card h3,.profile-info p,.pub-meta{
+  overflow-wrap:break-word;
+}
+.pub-doi,.pub-meta,.news-paper-doi{overflow-wrap:anywhere}
+
+/* Phones and tablets: menu anchored below header, visible scrolling on shorter screens. */
+@media(max-width:1120px){
+  .site-header{position:sticky}
+  .primary-nav{
+    top:100%!important;
+    max-height:calc(100dvh - 75px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    z-index:100;
+    border-top:1px solid var(--line);
+  }
+  .primary-nav>a{min-height:44px;display:flex;align-items:center}
+  .primary-nav>a.nav-cta{justify-content:center}
+}
+
+/* Tablet and compact laptop: give publication cards and badge rail room. */
+@media(min-width:741px) and (max-width:1020px){
+  .badge-stack{flex:0 0 155px;padding-left:14px}
+  .pub-row{gap:18px}
+  .pub-card{padding:22px}
+  .hero-grid{gap:22px}
+  .hero-grid>*{min-width:0}
+}
+
+/* Phones, including iPhone SE sizes: readable cards, controls and centered badges. */
+@media(max-width:740px){
+  .badge-stack{
+    width:100%;
+    flex:1 1 100%;
+    border-left:0;
+    border-top:1px solid var(--line);
+    padding:18px 0 0;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    justify-items:stretch;
+    gap:12px;
+    text-align:center;
+  }
+  .badge-stack>div{padding-inline:4px}
+  .badge-stack .badge-item{min-height:55px}
+  .pub-card{padding:22px 18px}
+  .pub-row{gap:18px}
+  .pub-main h3{font-size:clamp(1.05rem,4.8vw,1.3rem)}
+  .pub-header{min-width:0}
+  .pub-search{width:100%;flex:1 1 auto}
+  .pub-search input{font-size:16px}
+  .team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .person-card-main,.person-body{min-width:0}
+  .person-avatar{height:clamp(165px,35vw,235px)!important}
+  .person-card .person-avatar{height:clamp(165px,35vw,235px)!important}
+  .person-body h3{overflow-wrap:anywhere}
+  .contact-form input,.contact-form textarea,.contact-form select,.survey-language{font-size:16px}
+  .footer-grid{gap:24px}
+  .motion-layout,.motion-narrative,.motion-art{min-width:0}
+  .motion-meta{white-space:normal;flex-wrap:wrap}
+}
+@media(max-width:560px){
+  .team-grid{grid-template-columns:1fr;gap:18px}
+  .person-card .person-avatar{height:260px!important}
+  .person-body{padding:22px!important}
+  .person-body h3{font-size:22px!important}
+  .person-body p{font-size:13px!important}
+  .person-body .role{font-size:10px!important}
+  .card-grid,.pdf-grid,.research-panel,.news-grid,.contributor-grid{grid-template-columns:minmax(0,1fr)}
+  .hero h1,.page-hero h1{font-size:clamp(2.15rem,9vw,3.2rem);overflow-wrap:break-word}
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-visual{width:100%;height:375px}
+  .actions{gap:10px}
+  .actions>.btn{max-width:100%;white-space:normal;text-align:center}
+  .survey-controls{gap:8px}
+  .survey-controls .btn{min-width:0;white-space:normal;text-align:center;line-height:1.25}
+  .question-box{padding:22px 17px}
+  .response-option{font-size:14px}
+  .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+  .container{width:calc(100% - 28px)}
+  .brand{min-width:0}
+  .brand-copy small{white-space:normal;line-height:1.15}
+  .hero-visual{height:350px}
+  .visual-bottom strong{font-size:17px}
+  .pub-card{padding:18px 14px}
+  .badge-stack{gap:6px}
+  .badge-label{letter-spacing:.035em}
+  .survey-controls{flex-wrap:wrap}
+  .survey-controls .btn{flex:1 1 calc(50% - 8px)}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:900px){
+  .primary-nav{max-height:calc(100dvh - 60px)}
+  .motion-pin{min-height:0}
+  .motion-chapter h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+}
+/* Keep phone-safe areas clear on notched iPhones. */
+@supports(padding:env(safe-area-inset-bottom)){
+  @media(max-width:740px){
+    .primary-nav{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+    .footer-bottom{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  }
+}
