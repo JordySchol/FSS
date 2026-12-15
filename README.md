@@ -12,6 +12,29 @@ A responsive, static, multilingual FSS website. No framework, build step, databa
 - **Take the FSS:** all 18 questions, English/Italian/Japanese, responsive one-at-a-time interface, N/A selection, progress indicator, CSV export and print summary. No patient responses are transmitted or stored by the website.
 - **For researchers:** study details, citation, translation and implementation cautions.
 
+## Website code guide (start here)
+
+This is a static HTML/CSS/JavaScript website. Comments inside the source files identify the parts you are most likely to edit. Changes to `main` will update GitHub Pages once it is configured.
+
+| File | What it controls | Most common edits |
+| --- | --- | --- |
+| `index.html` | Site shell, header, navigation, footer and SEO instructions | Menu labels, logo, search visibility |
+| `styles.css` | Fonts, colors, responsive layout, cards and animation styling | Overall visual design |
+| `app.js` | All website pages, team members, official publications, survey interface and navigation | Text and layout of individual pages |
+| `motion.js` | Animated homepage dots and scroll effects | Shapes, timing, motion and accessibility |
+| `data/questionnaires.js` | Official survey wording in English, Italian and Japanese | Questions and translations, only after confirming the source PDFs |
+| `data/literature.js` | Generated incoming citation index | Normally do **not** edit by hand |
+| `scripts/sync_publications.py` | Retrieves citing publications from OpenAlex | Citation-sync settings |
+| `.github/workflows/update-literature.yml` | Daily automatic citation refresh | Update schedule |
+| `assets/` | FSS logo, official PDFs and questionnaire previews | Images and PDFs |
+| `robots.txt` | Requests that compliant crawlers avoid this development site | Crawling restrictions |
+
+### Development-stage search visibility
+
+The site's `index.html` contains `noindex, nofollow, noarchive` directives for compliant search engines. The `robots.txt` file contains `User-agent: *` and `Disallow: /`. These are **requests, not privacy protections**: an accessible GitHub Pages website and a public GitHub repository can still be opened by anyone with the link, and some bots ignore the directives. Search indexing can take time to change. To launch publicly later, remove the robots meta tags and change or remove the `robots.txt` disallow rule.
+
+**Tip:** To edit a page's text, open `app.js`, find the nearby comment `HOME PAGE`, `CONCEPT PAGE`, `TEAM PAGE`, `PUBLICATIONS PAGE`, or `DIGITAL SURVEY`, and edit the relevant function. To edit the visual appearance, start with `styles.css` and its `DESIGN TOKENS` comment. To edit dot animations, open `motion.js`.
+
 ## Preview locally
 
 Open `index.html` in a recent browser. For the most reliable preview (and for browser consoles / deployment parity), use a local web server:
