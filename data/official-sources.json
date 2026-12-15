@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {
+      "id": "protocol-2025",
+      "title": "The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery",
+      "year": 2025,
+      "doi": "10.3389/fsurg.2025.1547829",
+      "openalexId": null,
+      "languages": [
+        "English",
+        "Italian",
+        "Japanese"
+      ],
+      "kind": "Original study protocol"
+    },
+    {
+      "id": "validation-abstract-2026",
+      "title": "The Forgotten Spine Score: Validation of a Novel Patient-Centered Outcome Measure for Lumbar Spine Fusion in Italian and Japanese Patients",
+      "year": 2026,
+      "doi": null,
+      "openalexId": null,
+      "languages": [
+        "Italian",
+        "Japanese"
+      ],
+      "kind": "Conference abstract"
+    }
+  ]
+}
