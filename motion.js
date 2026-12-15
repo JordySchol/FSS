@@ -9,82 +9,104 @@
 
 
 
-  // SHAPE GEOMETRY: each shape contains exactly one destination for every dot.
-  // Coordinates are SVG-native units, centered within the homepage's 440 x 320 viewBox.
-  // Edit the ordered sequence below to change which symbols appear.
+  // SHAPE GEOMETRY: high-contrast, low-detail symbols designed for only 20 dots.
+  // Edit the return array at the bottom to change the order of the looping animation.
   function buildHeroShapes(count){
     const range=Array.from({length:count},(_,i)=>i);
     const point=(x,y)=>({x:220+x*1.9,y:160+y*1.65});
-    const samplePolyline=(vertices)=>{
-      const lengths=vertices.slice(1).map((v,i)=>Math.hypot(v[0]-vertices[i][0],v[1]-vertices[i][1]));
+
+    // Distribute all dots evenly along a connected outline or waveform.
+    const samplePolyline=(vertices,closed=false)=>{
+      const path=closed?[...vertices,vertices[0]]:vertices;
+      const lengths=path.slice(1).map((v,i)=>Math.hypot(v[0]-path[i][0],v[1]-path[i][1]));
       const total=lengths.reduce((a,b)=>a+b,0);
       return range.map(i=>{
-        let at=total*i/(count-1);
+        let at=total*i/(closed?count:Math.max(1,count-1));
         for(let j=0;j<lengths.length;j++){
-          if(at<=lengths[j] || j===lengths.length-1){
-            const u=lengths[j] ? at/lengths[j] : 0;
-            return point(lerp(vertices[j][0],vertices[j+1][0],u),lerp(vertices[j][1],vertices[j+1][1],u));
+          if(at<=lengths[j]||j===lengths.length-1){
+            const u=lengths[j]?at/lengths[j]:0;
+            return point(lerp(path[j][0],path[j+1][0],u),
+                         lerp(path[j][1],path[j+1][1],u));
           }
           at-=lengths[j];
         }
         return point(0,0);
       });
     };
+
+    // Branding: the FSS letter S.
     const s=()=>range.map(i=>{
-      const t=i/(count-1);
+      const t=i/Math.max(1,count-1);
       return point(42*Math.sin((t*2-1)*Math.PI*.95)+9*Math.sin((t*4+.2)*Math.PI),-95+190*t);
     });
-    // Recognizable heart outline, starting from the upper central cleft.
+    // Spine: a gently curved vertical column.
+    const spine=()=>range.map(i=>{
+      const t=i/Math.max(1,count-1);
+      return point(15*Math.sin((t*2-1)*Math.PI*1.12)+4*Math.sin(t*6*Math.PI),-100+200*t);
+    });
+    // Heart: the silhouette works well with a sparse constellation of dots.
     const heart=()=>range.map(i=>{
       const t=2*Math.PI*i/count;
-      const x=3.7*16*Math.pow(Math.sin(t),3);
+      const x=3.7*16*Math.sin(t)**3;
       const y=-3.4*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
-      return point(x,y-1);
+      return point(x,y-2);
     });
-    // ECG waveform: resting baseline, P wave, QRS complex, T wave.
+    // ECG: baseline, P wave, QRS complex and T wave.
     const ecg=()=>samplePolyline([
-      [-92,10],[-73,10],[-59,2],[-46,10],[-24,10],
-      [-12,26],[1,-67],[16,42],[30,10],[48,10],
-      [62,-15],[77,10],[94,10]
+      [-92,10],[-70,10],[-56,2],[-45,10],[-24,10],
+      [-10,28],[0,-68],[14,42],[28,10],[48,10],
+      [63,-15],[80,10],[95,10]
     ]);
-    // Angled surgical scalpel: pointed blade, narrow neck, long handle and spine.
-    const scalpel=()=>samplePolyline([
-      [-83,77],[-63,45],[-47,27],[-28,18],[-17,29],
-      [44,-40],[53,-35],[60,-43],[67,-38],[72,-43],
-      [80,-35],[70,-24],[62,-30],[55,-22],
-      [-6,45],[-19,34],[-31,42],[-50,60],[-83,77]
-    ]);
-    const spine=()=>range.map(i=>{
-      const t=i/(count-1);
-      return point(16*Math.sin((t*2-1)*Math.PI*1.18)+4*Math.sin(t*6.2*Math.PI),-102+204*t);
-    });
-    const brain=()=>range.map(i=>{
-      const a=-Math.PI*.12+(i/count)*2*Math.PI;
-      const r=48+11*Math.sin(2*a)+8*Math.sin(5*a+.65)+(Math.sin(a)>0?10:0);
-      return point((r*Math.cos(a))*(Math.cos(a)<0?1.06:.94),r*Math.sin(a)*1.02-6);
-    });
-    const smile=()=>{
-      const outer=Math.min(10,count-2);
-      const result=range.slice(0,outer).map(i=>{
-        const a=-Math.PI/2+i/outer*2*Math.PI;
-        return point(Math.cos(a)*62,Math.sin(a)*62-4);
+    // Medicine: horizontal capsule with rounded ends.
+    const capsule=()=>samplePolyline([
+      [-62,-28],[22,-28],[38,-22],[52,-8],[60,8],
+      [52,22],[38,28],[-46,28],[-62,22],[-76,8],
+      [-84,-8],[-76,-22]
+    ],true);
+    // Research: a double-stranded DNA silhouette plus four connecting rungs.
+    const dna=()=>{
+      const sideCount=Math.max(2,Math.floor((count-4)/2));
+      const strand=(side)=>Array.from({length:sideCount},(_,i)=>{
+        const t=i/(sideCount-1);
+        return point(side*31*Math.sin(t*2*Math.PI+Math.PI/3),-94+188*t);
       });
-      result.push(point(-26,-18),point(26,-18));
-      for(let i=0;i<count-outer-2;i++){
-        const t=i/Math.max(1,count-outer-3);
-        const a=(.15+.70*t)*Math.PI;
-        result.push(point(Math.cos(a)*34,Math.sin(a)*22+18));
+      const dots=[...strand(1),...strand(-1)];
+      const rungCount=count-dots.length;
+      for(let i=0;i<rungCount;i++){
+        const t=(i+.5)/rungCount;
+        dots.push(point(0,-94+188*t));
       }
-      return result;
+      return dots;
+    };
+    // Innovation: an eight-pointed spark simplified into a clean starburst.
+    const spark=()=>samplePolyline([
+      [0,-62],[12,-16],[56,0],[12,16],
+      [0,62],[-12,16],[-56,0],[-12,-16]
+    ],true);
+    // Happiness: circular smiling face, two eyes and a curved mouth.
+    const smile=()=>{
+      const ringCount=Math.min(12,count-2);
+      const pts=Array.from({length:ringCount},(_,i)=>{
+        const a=-Math.PI/2+i/ringCount*2*Math.PI;
+        return point(Math.cos(a)*58,Math.sin(a)*58-4);
+      });
+      pts.push(point(-18,-16),point(18,-16));
+      for(let i=0;i<count-ringCount-2;i++){
+        const t=i/Math.max(1,count-ringCount-3);
+        const a=Math.PI*(.18+.64*t);
+        pts.push(point(Math.cos(a)*32,Math.sin(a)*20+18));
+      }
+      return pts;
     };
     return [
-      {name:'S',points:s()},
       {name:'HEART',points:heart()},
       {name:'ECG',points:ecg()},
-      {name:'SCALPEL',points:scalpel()},
+      {name:'CAPSULE',points:capsule()},
+      {name:'DNA',points:dna()},
+      {name:'SPARK',points:spark()},
+      {name:'SMILE',points:smile()},
       {name:'SPINE',points:spine()},
-      {name:'BRAIN',points:brain()},
-      {name:'SMILE',points:smile()}
+      {name:'S',points:s()}
     ];
   }
 
@@ -101,8 +123,8 @@
     // Move for 2.8 seconds, then hold each completed icon for 0.7 seconds.
     // All motion is calculated from absolute time to prevent accumulated frame drift.
     const phaseStart=performance.now();
-    const stageDuration=2800;
-    const holdDuration=700;
+    const stageDuration=2550;
+    const holdDuration=900;
     const segmentDuration=stageDuration+holdDuration;
     const blueIndices=[3,8,13,18];
     const brightIndices=[5,11,16];
@@ -154,7 +176,7 @@
         const dist=Math.hypot(dx,dy);
         const nx=dist>0.001?-dy/dist:0;
         const ny=dist>0.001?dx/dist:0;
-        const curved=8*Math.sin(i*2.39996)*envelope;
+        const curved=5.25*Math.sin(i*2.39996)*envelope;
         const x=lerp(a.x,b.x,eased)+nx*curved;
         const y=lerp(a.y,b.y,eased)+ny*curved;
         const accent=blueIndices.includes(i)?1.07:1;
