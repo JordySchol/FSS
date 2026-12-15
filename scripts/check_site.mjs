@@ -123,4 +123,15 @@ assert.ok(motion.includes('const swirl=cursor.mix*influence'),'Slightly chaotic 
 assert.ok(motion.includes("const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches"),'Mouse effects must not run on touch-only devices');
 assert.ok(html.includes('motion.js?v=20261215-cursor-follow'),'Missing new hero animation version');
 
+
+assert.ok(app.includes('function printableSurveyLink()'),'Missing printable PDF shortcut');
+for(const name of ['FSS-English-1.0-2026.pdf','FSS-Italian-1.0-2026.pdf','FSS-Japanese-1.0-2026.pdf']){
+  assert.ok(app.includes(name),'Missing matching printable PDF path: '+name);
+  assert.ok(exists('assets/questionnaires/'+name),'Printable PDF file unavailable: '+name);
+}
+assert.ok(app.includes('${printableSurveyLink()}'),'Survey header must display printable PDF link');
+assert.ok(styles.includes('.survey-tools'),'Survey printable PDF layout missing');
+assert.ok(styles.includes('.survey-printable'),'Survey printable PDF styling missing');
+assert.ok(html.includes('app.js?v=20261215-survey-printable'),'Survey JS cache invalidation missing');
+
 console.log('FSS static site checks passed.');
