@@ -55,9 +55,22 @@
   ];
   // OFFICIAL PUBLICATIONS: manually curated publications and foundational references.
   const official = [
-    {kind:'Original study protocol',title:'The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery',authors:'Ambrosio L, Schol J, Otani Y, et al.',venue:'Frontiers in Surgery',year:'2025',doi:DOI,url:DOI_URL,detail:'Peer-reviewed study protocol · 22 May 2025'},
-    {kind:'Conference abstract',title:'The Forgotten Spine Score: Validation of a Novel Patient-Centered Outcome Measure for Lumbar Spine Fusion in Italian and Japanese Patients',authors:'Ambrosio L, Schol J, Otani Y, et al.',venue:'Journal of Spine Research · 17(3):185',year:'2026',doi:'',url:'https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=202602266407722390',detail:'Conference abstract, not a full peer-reviewed validation article'}
+    {id:'protocol-2025',kind:'Original study protocol',title:'The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery',authors:'Ambrosio L, Schol J, Otani Y, et al.',venue:'Frontiers in Surgery',year:'2025',doi:DOI,url:DOI_URL,detail:'Peer-reviewed study protocol · 22 May 2025',languages:['English','Italian','Japanese'],languageContext:'Survey languages included in the study protocol; this does not imply completed validation'},
+    {id:'validation-abstract-2026',kind:'Conference abstract',title:'The Forgotten Spine Score: Validation of a Novel Patient-Centered Outcome Measure for Lumbar Spine Fusion in Italian and Japanese Patients',authors:'Ambrosio L, Schol J, Otani Y, et al.',venue:'Journal of Spine Research · 17(3):185',year:'2026',doi:'',url:'https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=202602266407722390',detail:'Conference abstract, not a full peer-reviewed validation article',languages:['Italian','Japanese'],languageContext:'Patient cohorts identified in the abstract title'}
   ];
+  // LANGUAGE LABELS: indicate surveyed languages, not proof of validation.
+  // English uses the UK flag as a visual label, not a claim about the study country.
+  const languageLabels={
+    English:{flag:'🇬🇧',short:'EN'},
+    Italian:{flag:'🇮🇹',short:'IT'},
+    Japanese:{flag:'🇯🇵',short:'JP'}
+  };
+  function languageBadges(item){
+    if(!Array.isArray(item.languages)||!item.languages.length)return '';
+    return `<div class="pub-languages" aria-label="Survey languages"><span class="pub-languages-label">Survey languages</span>
+      ${item.languages.map(lang=>`<span class="pub-language" title="${safe(lang)} survey language"><span aria-hidden="true">${languageLabels[lang]?.flag||'🌐'}</span> ${safe(lang)}</span>`).join('')}
+      <span class="pub-language-note" title="${safe(item.languageContext||'')}">ⓘ</span></div>`;
+  }
   // SHARED HTML HELPERS: escape untrusted text and create common reusable page elements.
   function safe(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function external(url){return `href="${safe(url)}" target="_blank" rel="noopener noreferrer"`;}
@@ -139,13 +152,18 @@
   }
   function publicationCard(item){
     const href=(item.doi && /^10\.\d{4,9}\//.test(item.doi))?`https://doi.org/${encodeURI(item.doi)}`:(item.url||'');
-    return `<article class="pub-card"><div class="pub-row"><div class="pub-main"><span class="tag ${item.kind==='Conference abstract'?'outline':''}">${safe(item.kind||'Citing publication')}</span><h3><a ${external(href)}>${safe(item.title||'Untitled publication')} ↗</a></h3><p class="pub-meta"><span>${safe(item.authors||'')}</span><span>· ${safe(item.venue||'Journal not indexed')}</span><span>· ${safe(item.year||'')}</span></p>${item.detail?`<p class="small muted">${safe(item.detail)}</p>`:''}${item.doi?`<a class="pub-doi" ${external(href)}>DOI: ${safe(item.doi)}</a>`:''}</div>${badgeBlock(item.doi)}</div></article>`;
+    return `<article class="pub-card"><div class="pub-row"><div class="pub-main"><span class="tag ${item.kind==='Conference abstract'?'outline':''}">${safe(item.kind||'Citing publication')}</span><h3><a ${external(href)}>${safe(item.title||'Untitled publication')} ↗</a></h3><p class="pub-meta"><span>${safe(item.authors||'')}</span><span>· ${safe(item.venue||'Journal not indexed')}</span><span>· ${safe(item.year||'')}</span></p>${item.detail?`<p class="small muted">${safe(item.detail)}</p>`:''}${languageBadges(item)}${item.doi?`<a class="pub-doi" ${external(href)}>DOI: ${safe(item.doi)}</a>`:''}</div>${badgeBlock(item.doi)}</div></article>`;
   }
   // CITATION DATA: adapt OpenAlex records into consistent publication cards.
   function normalizeCiting(work){
     return {kind:'Citing publication',title:work.title||work.display_name||'',authors:work.authors||'',venue:work.venue||'',year:work.year||work.publication_year||'',doi:(work.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//i,''),url:work.url||work.id||'',detail:''};
   }
-  function filterPubl(items){const q=state.pubSearch.trim().toLowerCase();return items.filter(i=>[i.title,i.authors,i.venue,i.doi,i.year].some(val=>String(val||'').toLowerCase().includes(q)));}
+  function filterPubl(items){
+    const q=state.pubSearch.trim().toLowerCase();
+    const matches=i=>[i.title,i.authors,i.venue,i.doi,i.year,i.kind,...(i.languages||[]),
+      ...(i.languages||[]).map(lang=>languageLabels[lang]?.short||'')].some(val=>String(val||'').toLowerCase().includes(q));
+    return items.filter(matches);
+  }
   function publicationResults(){
     const officialItems=filterPubl(official);
     const citingItems=filterPubl((literature.works||[]).map(normalizeCiting).filter(w=>w.doi?.toLowerCase()!==DOI.toLowerCase()));
@@ -159,7 +177,7 @@
   // PUBLICATIONS PAGE: combine official publications and the citing-paper index.
   function publications(){
     return `${pageHero('Research & impact','The evidence, <span class="blue">all in one place.</span>','Explore the original study, related FSS publications and an automatically updated index of articles that cite the FSS protocol. Live impact badges are displayed for publications with a DOI.')}
-    <section class="section" style="padding-bottom:16px"><div class="container"><div class="pub-header"><div class="notice dark" style="flex:1">The citation index is sourced from OpenAlex and maintained by an optional daily GitHub Actions workflow. It is not a manually edited bibliography.</div><label class="pub-search"><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Search publications</span><input id="pub-search" type="search" placeholder="Search titles, authors, year..." value="${safe(state.pubSearch)}" aria-label="Search publications"></label></div></div></section><div id="publication-results">${publicationResults()}</div>`;
+    <section class="section" style="padding-bottom:16px"><div class="container"><div class="pub-header"><div class="notice dark" style="flex:1">The citation index is sourced from OpenAlex and maintained by an optional daily GitHub Actions workflow. It is not a manually edited bibliography.</div><label class="pub-search"><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Search publications</span><input id="pub-search" type="search" placeholder="Search title, author, year or language..." value="${safe(state.pubSearch)}" aria-label="Search publications by title, author, year or survey language"></label></div></div></section><div id="publication-results">${publicationResults()}</div>`;
   }
 
   // NEWS CONTENT: chronologically ordered milestones. Event dates and publication dates differ.
