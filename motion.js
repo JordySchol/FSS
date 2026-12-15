@@ -88,7 +88,8 @@
       for(let i=0;i<count-ringCount-2;i++){
         const t=i/Math.max(1,count-ringCount-3);
         const a=Math.PI*(.18+.64*t);
-        pts.push(point(Math.cos(a)*32,Math.sin(a)*20+18));
+        // Raise only the mouth by 10 shape units (about 16.5 SVG pixels), leaving the face and eyes unchanged.
+        pts.push(point(Math.cos(a)*32,Math.sin(a)*20+8));
       }
       return pts;
     };
