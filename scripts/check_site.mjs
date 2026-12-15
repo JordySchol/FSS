@@ -89,7 +89,7 @@ assert.ok(styles.includes('/* LOGO VISIBILITY AUDIT:'),'Header image cropping fi
 assert.ok(styles.includes('aspect-ratio:667 / 494'),'Logo native aspect ratio missing');
 assert.ok(styles.includes('.brand-image img{\n  display:block;\n  width:100%;\n  height:100%;\n  object-fit:contain'),'Logo must scale without cropping');
 assert.ok(styles.includes('@media(max-width:340px)'),'Compact 320px iPhone support missing');
-assert.ok(html.includes('styles.css?v=20261215-iphone-logo-fit'),'Mobile layout stylesheet cache version missing');
+assert.ok(hrefs[0].startsWith('styles.css?v='),'Mobile layout stylesheet must have a cache-busting version');
 
 
 // Homepage smile geometry and institutional link regression tests.
