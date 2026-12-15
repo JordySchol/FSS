@@ -115,4 +115,12 @@ const syncSource=fs.readFileSync('scripts/sync_publications.py','utf8');
 assert.ok(syncSource.includes("for page in range(MAX_PAGES if API_KEY else 1)"),'Keyless daily citation refresh must remain available');
 assert.ok(syncSource.includes("'syncMode': 'keyed' if API_KEY else 'keyless_first_page'"),'Citation snapshot should expose sync mode');
 
+
+assert.ok(motion.includes('const cursor={x:220,y:160'),'Hero cursor spring state missing');
+assert.ok(motion.includes('cursor.mix+=((cursor.active?1:0)-cursor.mix)*.075'),'Cursor follow should smoothly enter and exit');
+assert.ok(motion.includes('Math.min(62,distance*.32)'),'Cursor attraction must be capped');
+assert.ok(motion.includes('const swirl=cursor.mix*influence'),'Slightly chaotic dot drift missing');
+assert.ok(motion.includes("const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches"),'Mouse effects must not run on touch-only devices');
+assert.ok(html.includes('motion.js?v=20261215-cursor-follow'),'Missing new hero animation version');
+
 console.log('FSS static site checks passed.');
