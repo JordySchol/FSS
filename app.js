@@ -97,7 +97,7 @@
     if(!Array.isArray(item.languages)||!item.languages.length)return '';
     return `<div class="pub-languages" aria-label="Survey languages"><span class="pub-languages-label">Survey languages</span>
       ${item.languages.map(lang=>`<span class="pub-language" title="${safe(lang)} survey language"><span aria-hidden="true">${languageLabels[lang]?.flag||'🌐'}</span> ${safe(lang)}</span>`).join('')}
-      ${item.languageContext?.trim()?`<details class="pub-language-note" style="cursor:auto;max-width:100%;font-size:12px"><summary style="cursor:pointer;color:var(--blue)">Language details</summary><p style="margin:6px 0 0;color:var(--muted)">${safe(item.languageContext)}</p></details>`:''}</div>`;
+      <span class="pub-language-help" tabindex="0" role="button" aria-label="The language labels indicate which FSS questionnaire versions are reported in this publication." aria-describedby="language-help-${safe(item.id||item.doi||item.title).replace(/[^a-zA-Z0-9]/g,'-')}">ⓘ<span class="pub-language-tooltip" role="tooltip" id="language-help-${safe(item.id||item.doi||item.title).replace(/[^a-zA-Z0-9]/g,'-')}">The language labels indicate which FSS questionnaire versions are reported in this publication.</span></span></div>`;
   }
   // SHARED HTML HELPERS: escape untrusted text and create common reusable page elements.
   function safe(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
