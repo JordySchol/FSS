@@ -293,8 +293,8 @@
 
     // DRAW FRAME: place each dot at the interpolated position for the current scroll progress.
     function draw(progress, reduced=false){
-      const form = reduced ? 1 : smooth(.075,.445,progress);
-      const hush = reduced ? 0 : smooth(.64,.92,progress);
+      const form = reduced ? 1 : smooth(.17,.49,progress);
+      const hush = reduced ? 0 : smooth(.51,.83,progress);
       dots.forEach((dot,i) => {
         const p0=scattered[i],p1=settled[i],p2=quiet[i];
         const x=lerp(lerp(p0.x,p1.x,form),p2.x,hush);
@@ -309,13 +309,13 @@
       guide.style.opacity=String(reduced?.23:(.03 + .35*form*(1-hush)));
       section.style.setProperty('--morph-progress', String(progress));
       if(progressRail) progressRail.style.transform=`scaleX(${progress.toFixed(4)})`;
-      const alpha = reduced ? [1,1,1] : [1-smooth(.22,.36,progress),smooth(.26,.39,progress)*(1-smooth(.60,.73,progress)),smooth(.64,.77,progress)];
+      const alpha = reduced ? [1,1,1] : [1-smooth(.26,.40,progress),smooth(.26,.40,progress)*(1-smooth(.60,.74,progress)),smooth(.60,.74,progress)];
       chapters.forEach((chapter,i) => {
         chapter.style.opacity=String(alpha[i]);
         chapter.style.transform=`translate3d(0,${((1-alpha[i])*20).toFixed(2)}px,0)`;
         chapter.style.pointerEvents=alpha[i]>.7?'auto':'none';
       });
-      const stage = reduced ? 1 : progress < .33 ? 0 : progress < .70 ? 1 : 2;
+      const stage = reduced ? 1 : progress < 1/3 ? 0 : progress < 2/3 ? 1 : 2;
       if(stage!==lastStage){
         lastStage=stage;
         counter.textContent=`0${stage+1} / 03`;
