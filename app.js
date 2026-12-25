@@ -356,8 +356,6 @@
           <option value="general" selected>General inquiries</option>
           <option value="jordy">Jordy Schol (Japan coordinator)</option>
           <option value="luca">Luca Ambrosio (Italy coordinator)</option>
-          <option value="gianluca">Gianluca Vadalà</option>
-          <option value="sakai">Daisuke Sakai</option>
           <option value="all">All four founding researchers</option>
         </select>
         <label for="contact-topic">Reason for getting in touch</label>
