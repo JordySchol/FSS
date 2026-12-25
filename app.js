@@ -188,9 +188,15 @@
     if(!metricsAllowed())return `<div class="badge-stack"><span class="badge-placeholder">Optional Altmetric and Dimensions badges are off. <button type="button" class="fss-badge-enable" data-open-consent>Enable badges</button></span></div>`;
     return `<div class="badge-stack" aria-label="Impact badges for DOI ${safe(doi)}"><div><span class="badge-label">Altmetric attention</span><div class="badge-item"><div class="altmetric-embed" data-badge-type="donut" data-doi="${safe(doi)}"></div></div></div><div><span class="badge-label">Dimensions citations</span><div class="badge-item"><span class="__dimensions_badge_embed__" data-doi="${safe(doi)}" data-style="small_circle"></span></div></div></div>`;
   }
+  function publicationShare(href,title){
+    if(!/^https?:\/\//i.test(href)) return '';
+    const u=encodeURIComponent(href), t=encodeURIComponent(title||'FSS research');
+    const links=[['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+u],['X','https://twitter.com/intent/tweet?text='+t+'&url='+u],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u]];
+    return `<details class="pub-share" style="margin-top:12px"><summary class="btn btn-ghost btn-sm" style="width:max-content;list-style:none;color:var(--blue)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 11 6-4M9 13l6 4"/></svg> Share</summary><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:9px">${links.map(([name,url])=>`<a class="btn btn-ghost btn-sm" ${external(url)}>${name}</a>`).join('')}<a class="btn btn-ghost btn-sm" href="mailto:?subject=${t}&amp;body=${u}">Email</a><button type="button" class="btn btn-ghost btn-sm" data-pub-copy="${safe(href)}" aria-live="polite">Copy link</button></div></details>`;
+  }
   function publicationCard(item){
     const href=(item.doi && /^10\.\d{4,9}\//.test(item.doi))?`https://doi.org/${encodeURI(item.doi)}`:(item.url||'');
-    return `<article class="pub-card"><div class="pub-row"><div class="pub-main"><span class="tag ${item.kind==='Conference abstract'?'outline':''}">${safe(item.kind||'Citing publication')}</span><h3><a ${external(href)}>${safe(item.title||'Untitled publication')} ↗</a></h3><p class="pub-meta"><span>${safe(item.authors||'')}</span><span>· ${safe(item.venue||'Journal not indexed')}</span><span>· ${safe(item.year||'')}</span></p>${item.detail?`<p class="small muted">${safe(item.detail)}</p>`:''}${languageBadges(item)}${item.kind==='Citing publication'&&item.citesOfficial?.length?`<p class="small muted pub-cites">Cites: ${item.citesOfficial.map(id=>safe(official.find(source=>source.id===id)?.kind||'Official FSS research')).join(' · ')}</p>`:''}${item.doi?`<a class="pub-doi" ${external(href)}>DOI: ${safe(item.doi)}</a>`:''}</div>${badgeBlock(item.doi)}</div></article>`;
+    return `<article class="pub-card"><div class="pub-row"><div class="pub-main"><span class="tag ${item.kind==='Conference abstract'?'outline':''}">${safe(item.kind||'Citing publication')}</span><h3><a ${external(href)}>${safe(item.title||'Untitled publication')} ↗</a></h3><p class="pub-meta"><span>${safe(item.authors||'')}</span><span>· ${safe(item.venue||'Journal not indexed')}</span><span>· ${safe(item.year||'')}</span></p>${item.detail?`<p class="small muted">${safe(item.detail)}</p>`:''}${languageBadges(item)}${item.kind==='Citing publication'&&item.citesOfficial?.length?`<p class="small muted pub-cites">Cites: ${item.citesOfficial.map(id=>safe(official.find(source=>source.id===id)?.kind||'Official FSS research')).join(' · ')}</p>`:''}${item.doi?`<a class="pub-doi" ${external(href)}>DOI: ${safe(item.doi)}</a>`:''}${publicationShare(href,item.title)}</div>${badgeBlock(item.doi)}</div></article>`;
   }
   // CITATION DATA: adapt OpenAlex records into consistent publication cards.
   function normalizeCiting(work){
@@ -566,6 +572,14 @@
   }
   // INTERACTION HANDLERS: buttons, internal navigation, survey choices and exports.
   document.addEventListener('click', e=>{
+    const copy=e.target.closest('[data-pub-copy]');
+    if(copy){
+      const url=copy.dataset.pubCopy;
+      const fallback=()=>window.prompt('Copy publication link:',url);
+      if(navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(()=>{copy.textContent='Copied!';setTimeout(()=>{copy.textContent='Copy link';},2000);}).catch(fallback);
+      else fallback();
+      return;
+    }
     if(e.target.closest('#fss-consent-accept')){setMetricsConsent('accepted');return;}
     if(e.target.closest('#fss-consent-reject')){setMetricsConsent('rejected');return;}
     if(e.target.closest('[data-open-consent]')){showConsentBanner(true);return;}
