@@ -266,7 +266,7 @@
   // Visuals are locally hosted where possible. The protocol gets a CSS illustration.
   function newsVisual(n){
     return n.image
-      ? '<img class="news-photo" src="'+safe(n.image)+'" alt="ISSLS 2024 grant and fellowship award recipients at the conference" loading="lazy">'
+      ? awardPhoto(n)
       : '<div class="news-publication-art" aria-hidden="true"><span class="news-paper-mark">FSS <span>18</span></span><span class="news-paper-type">FRONTIERS IN SURGERY · 2025</span><span class="news-paper-title">The Forgotten<br>Spine Score</span><span class="news-paper-doi">10.3389/fsurg.2025.1547829</span></div>';
   }
   function newsCard(n){
@@ -580,6 +580,18 @@
       node.replaceWith(fragment);
     }
     root.querySelectorAll('.person-card-main').forEach(a=>{const h=a.querySelector('h3');if(h?.textContent.trim()==='Jordy Schol'){a.href='https://jordyschol.com/';a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Visit Jordy Schol’s website');}});
+  }
+  function awardPhoto(n){
+    const entries=[
+      ['Gianluca Vadalà','Campus Bio-Medico University of Rome, Italy',people.find(p=>p.id==='gianluca-vadala')?.linkedin,0,17],
+      ['Clara Ruiz-Fernández','Tokai University, Japan · IDIS, Spain','',17,10],
+      ['Luca Ambrosio','Campus Bio-Medico University of Rome, Italy · Tokai University, Japan',people.find(p=>p.id==='luca-ambrosio')?.linkedin,27,15],
+      ['Daisuke Sakai','Tokai University School of Medicine, Japan',people.find(p=>p.id==='daisuke-sakai')?.linkedin,42,14],
+      ['Shota Tamagawa','Juntendo University, Japan · Tokai University, Japan','https://www.linkedin.com/in/shota-tamagawa-b96885355/',56,16],
+      ['Jordy Schol','Tokai University School of Medicine, Japan',people.find(p=>p.id==='jordy-schol')?.linkedin,72,16],
+      ['Hazuki Soma','Tokai University School of Medicine, Japan','',88,12]
+    ];
+    return `<div class="award-photo"><img class="news-photo" src="${safe(n.image)}" alt="ISSLS 2024 award recipients, with interactive researcher labels" loading="lazy">${entries.map(([name,aff,url,left,width])=>`<div class="award-person" style="left:${left}%;width:${width}%"><button type="button" class="award-trigger" aria-label="${safe(name+' — '+aff)}" onclick="this.parentElement.classList.toggle('is-open')"></button><div class="award-tooltip"><strong>${safe(name)}</strong><span>${safe(aff)}</span>${url?`<a ${external(url)}>LinkedIn ↗</a>`:''}${name==='Jordy Schol'?'<a href="https://jordyschol.com/" target="_blank" rel="noopener noreferrer">Website ↗</a>':''}</div></div>`).join('')}</div><p class="award-caption">Hover or tap a researcher to see their name and affiliation (2024).</p>`;
   }
   function render(){
     const path=(location.hash.slice(1)||'/').replace(/\/+$/,'')||'/';
