@@ -353,6 +353,7 @@
       <form id="fss-contact-form" class="contact-form" data-origin="${safe(context)}">
         <label for="contact-recipient">Who would you like to contact?</label>
         <select id="contact-recipient" name="recipient" required>
+          <option value="general" selected>General inquiries (Jordy Schol &amp; Luca Ambrosio)</option>
           <option value="jordy">Jordy Schol (Japan coordinator)</option>
           <option value="luca">Luca Ambrosio (Italy coordinator)</option>
           <option value="gianluca">Gianluca Vadalà</option>
@@ -627,8 +628,8 @@
     const feedback=form.querySelector('#contact-feedback');
     const data=new FormData(form);
     if(String(data.get('company_url')||'').trim())return; // Hidden honeypot.
-    const selected=String(data.get('recipient')||'jordy');
-    const keys=selected==='all'?['jordy','luca','gianluca','sakai']:[selected];
+    const selected=String(data.get('recipient')||'general');
+    const keys=selected==='general'?['jordy','luca']:selected==='all'?['jordy','luca','gianluca','sakai']:[selected];
     if(keys.some(key=>!contactEmails[key]))return;
     const to=keys.map(key=>contactEmails[key].map(c=>String.fromCharCode(c)).join('')).join(',');
     const topic=String(data.get('topic')||'Inquiry').slice(0,80);
