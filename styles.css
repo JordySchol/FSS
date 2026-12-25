@@ -784,3 +784,7 @@ h1 > .blue, h2 > .blue { display:inline-block; max-width:100%; vertical-align:ba
 .footer-intro p{max-width:none;margin-top:0}
 
 .jordy-name-link{color:inherit;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:3px}.jordy-name-link:hover{color:var(--blue)}.footer .jordy-name-link:hover{color:#fff}
+
+/* Personal name links retain the surrounding text appearance. */
+a.jordy-name-link,a.jordy-name-link:visited,a.jordy-name-link:hover,a.jordy-name-link:active,.footer a.jordy-name-link:hover{color:inherit;text-decoration:none;font-weight:inherit;cursor:pointer}
+a.jordy-name-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
