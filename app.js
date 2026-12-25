@@ -389,7 +389,7 @@
   function researcherFAQ(){
     const items=[
       ['Which questionnaire languages are available?','English, Italian and Japanese version 1.0 PDFs are available. English-language validation is ongoing. Check the published evidence for each language before use.'],
-      ['Can I use the FSS in my study?','Contact the FSS team to confirm permissions, the appropriate questionnaire version and the scoring specification for your study.'],
+      ['Can I use the FSS in my study?','Yes. The FSS is freely available for research use, and we encourage its inclusion in clinical and scientific studies. No prior permission or licensing fee is required for use of the questionnaire in your study. We simply ask that you cite the original FSS publication and, when using a translated version, the corresponding language-specific validation study, where available. Please select the appropriate questionnaire version for your study population and consider its validation status when interpreting and reporting results.'],
       ['How should I cite the FSS?','Cite the original study protocol and any relevant language-specific validation publications.'],
       ['Can I translate the FSS into another language?','Contact the team before starting a translation to coordinate cultural adaptation and avoid duplicating ongoing projects.'],
       ['Can the online self-assessment be used for clinical decisions?','No. It is an educational self-assessment and does not provide a diagnosis or treatment recommendation.'],
