@@ -353,7 +353,7 @@
       <form id="fss-contact-form" class="contact-form" data-origin="${safe(context)}">
         <label for="contact-recipient">Who would you like to contact?</label>
         <select id="contact-recipient" name="recipient" required>
-          <option value="general" selected>General inquiries (Jordy Schol &amp; Luca Ambrosio)</option>
+          <option value="general" selected>General inquiries</option>
           <option value="jordy">Jordy Schol (Japan coordinator)</option>
           <option value="luca">Luca Ambrosio (Italy coordinator)</option>
           <option value="gianluca">Gianluca Vadalà</option>
@@ -642,7 +642,9 @@
     const body=['FSS website inquiry', '', 'From: '+senderName, 'Reply to: '+senderEmail,
       'Topic: '+topic,'',message,'','Source: '+origin,'','Please reply to the sender address above.'].join('\n');
     feedback.textContent='Your email application should open with a draft. Please review and send it there. If nothing happens, check your browser’s default email handler.';
-    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    const ccKey=selected==='jordy'?'luca':selected==='luca'?'jordy':null;
+    const cc=ccKey?contactEmails[ccKey].map(c=>String.fromCharCode(c)).join(''):'';
+    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subject)+(cc?'&cc='+encodeURIComponent(cc):'')+'&body='+encodeURIComponent(body);
   });
 
   document.addEventListener('change',e=>{
