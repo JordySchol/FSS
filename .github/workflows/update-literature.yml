@@ -6,12 +6,16 @@ name: Update FSS citation index
 on:
   schedule:
     - cron: '15 3 * * *' # Daily at 03:15 UTC
+    - cron: '0 9 * * 5' # Friday 18:00 JST
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/update-literature.yml'
       - 'scripts/sync_publications.py'
       - 'data/official-sources.json'
+concurrency:
+  group: fss-citation-sync
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -24,6 +28,7 @@ jobs:
           python-version: '3.12'
       - name: Refresh OpenAlex citing publications
         env:
+          FSS_WEEKLY_SNAPSHOT: ${{ github.event.schedule == '0 9 * * 5' && '1' || '0' }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: python3 scripts/sync_publications.py
       - name: Commit new citation snapshot if changed
@@ -31,6 +36,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/literature.js
+          if [ -f data/citation-history.js ]; then git add data/citation-history.js; fi
           if ! git diff --cached --quiet; then
             git commit -m "Refresh OpenAlex citations"
             git push
