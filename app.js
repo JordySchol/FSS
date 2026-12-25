@@ -699,6 +699,33 @@
     else {html=notFound();active='';}
     if(window.FSSMotion) window.FSSMotion.unmount();
     app.innerHTML=html;
+    const faqSection=app.querySelector('#researcher-faq');
+    if(faqSection){
+      const sections=[...app.querySelectorAll('section')];
+      const titles=['The FSS at a glance.','Evidence and research applications.','Resources for your study.','Across languages. Across borders.','Private by default.','Frequently asked questions.'];
+      const descriptions=['Key questionnaire characteristics, intended population and validation status.','Current literature and opportunities for further research.','Questionnaire files, citations and scoring guidance.','A structured pathway for translation and cultural adaptation.','Data privacy and scoring safeguards.','15 detailed questions organized into four categories.'];
+      const labels=['Instrument overview','Scientific evidence','Researcher toolkit','International collaboration','Digital assessment policy','Research guidance'];
+      const matches=sections.map(section=>({section,index:titles.indexOf(section.querySelector('h2')?.textContent.trim())})).filter(x=>x.index>=0);
+      if(matches.length===6){
+        const wrapper=document.createElement('div');wrapper.className='container research-accordion';
+        matches[0].section.before(wrapper);
+        for(const {section,index} of matches){
+          const details=document.createElement('details');details.className='research-accordion-item';
+          const summary=document.createElement('summary');
+          const copy=document.createElement('div');copy.className='research-accordion-copy';
+          const label=document.createElement('span');label.className='research-accordion-label';label.textContent=labels[index];
+          const title=section.querySelector('h2');title.classList.add('research-accordion-title');
+          const desc=document.createElement('span');desc.className='research-accordion-desc';desc.textContent=descriptions[index];
+          copy.append(label,title,desc);summary.append(copy);
+          const arrow=document.createElement('span');arrow.className='research-accordion-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='+';summary.append(arrow);
+          const heading=section.querySelector('.heading-row');if(heading)heading.remove();
+          if(index===4){const eyebrow=section.querySelector('.eyebrow,.label-top,.section-label');if(eyebrow)eyebrow.remove();}
+          section.classList.add('research-accordion-content');details.append(summary,section);wrapper.append(details);
+        }
+        app.querySelectorAll('[data-research-faq]').forEach(link=>link.addEventListener('click',()=>{const d=faqSection.closest('details.research-accordion-item');if(d)d.open=true;},true));
+      }
+    }
+
     app.querySelectorAll('[data-research-faq]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('researcher-faq')?.scrollIntoView({behavior:'smooth'});}));
     app.querySelectorAll('[data-faq-contact]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('contact-fss')?.scrollIntoView({behavior:'smooth'}); }));
     linkJordyMentions(app);
