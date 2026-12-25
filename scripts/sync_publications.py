@@ -208,6 +208,27 @@ def main() -> int:
         'truncated': truncated,
         'works': result,
     }
+    # Preserve first detection across daily refreshes, including temporarily missing works.
+    prefix = 'window.FSS_LITERATURE = '
+    previous = {}
+    if OUTPUT.exists():
+        old = OUTPUT.read_text(encoding='utf-8')
+        if prefix in old:
+            previous = json.loads(old.split(prefix, 1)[1].strip().rstrip(';'))
+    first_seen = dict(previous.get('firstSeen') or {})
+    def citation_key(w):
+        return (w.get('doi') or '').lower() or (w.get('openalex_id') or '').rsplit('/', 1)[-1]
+    for w in previous.get('works', []):
+        key = citation_key(w)
+        if key:
+            first_seen.setdefault(key, w.get('firstDetectedAt') or '')
+    baseline_exists = bool(previous.get('lastUpdated')) and previous.get('status') == 'ok'
+    for w in result:
+        key = citation_key(w)
+        if key:
+            first_seen.setdefault(key, payload['lastUpdated'] if baseline_exists else '')
+            w['firstDetectedAt'] = first_seen[key]
+    payload['firstSeen'] = first_seen
     content = '/* AUTO-GENERATED. Do not edit manually. */\nwindow.FSS_LITERATURE = ' + json.dumps(payload, indent=2, ensure_ascii=False) + ';\n'
     temporary = OUTPUT.with_suffix('.tmp')
     temporary.write_text(content, encoding='utf-8')
