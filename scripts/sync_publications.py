@@ -106,6 +106,8 @@ def normalize_work(work: dict) -> dict:
     return {
         'title': work.get('display_name') or 'Untitled publication',
         'authors': authors,
+        'authorDetails': [{'id': (a.get('author') or {}).get('id') or '', 'name': (a.get('author') or {}).get('display_name') or ''} for a in authorships if (a.get('author') or {}).get('display_name')],
+        'countries': sorted({c for a in authorships for c in ((a.get('countries') or []) + [i.get('country_code') for i in (a.get('institutions') or [])]) if c}),
         'year': work.get('publication_year'),
         'publication_date': work.get('publication_date') or '',
         'venue': source,
