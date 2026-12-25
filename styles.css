@@ -800,3 +800,5 @@ a.jordy-name-link:focus-visible{outline:2px solid currentColor;outline-offset:3p
 
 /* Align questionnaire actions along the bottom of each grid row. */
 .pdf-grid{align-items:stretch}.pdf-card{display:flex;flex-direction:column}.pdf-thumb{flex-shrink:0}.pdf-body{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0}.pdf-body .actions{margin-top:auto;padding-top:28px;width:100%}
+
+.faq-groups{display:grid;gap:32px}.faq-group h3{margin:0 0 14px;font-size:22px}.faq-group .pub-list{gap:10px}.faq-group details p{max-width:90ch;line-height:1.7}
