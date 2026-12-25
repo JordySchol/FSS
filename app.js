@@ -743,7 +743,7 @@
           const title=section.querySelector('h2');title.classList.add('research-accordion-title');
           const desc=document.createElement('span');desc.className='research-accordion-desc';desc.textContent=descriptions[index];
           copy.append(label,title,desc);summary.append(copy);
-          const arrow=document.createElement('span');arrow.className='research-accordion-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='+';summary.append(arrow);
+          const arrow=document.createElement('span');arrow.className='research-accordion-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';summary.append(arrow);
           const heading=section.querySelector('.heading-row');if(heading)heading.remove();
           if(index===4){const eyebrow=section.querySelector('.eyebrow,.label-top,.section-label');if(eyebrow)eyebrow.remove();}
           section.classList.add('research-accordion-content');details.append(summary,section);wrapper.append(details);
