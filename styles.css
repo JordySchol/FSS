@@ -793,3 +793,5 @@ a.jordy-name-link:focus-visible{outline:2px solid currentColor;outline-offset:3p
 
 /* Keep researcher labels below faces with translucent white backgrounds. */
 .award-tooltip{top:auto;bottom:3%;background:rgba(255,255,255,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+.international-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.international-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;min-height:220px;padding:26px}.international-flags{font-size:32px;line-height:1.2}.international-card h3{margin:5px 0;font-size:24px}.international-card .tag{align-self:flex-start;margin-top:auto}@media(max-width:900px){.international-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.international-grid{grid-template-columns:1fr}.international-card{min-height:0;padding:22px}}
