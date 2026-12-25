@@ -264,9 +264,9 @@
      ]}
   ];
   // Visuals are locally hosted where possible. The protocol gets a CSS illustration.
-  function newsVisual(n){
+  function newsVisual(n,interactive=false){
     return n.image
-      ? awardPhoto(n)
+      ? (interactive ? awardPhoto(n) : '<img class="news-photo" src="'+safe(n.image)+'" alt="ISSLS 2024 award recipients" loading="lazy">')
       : '<div class="news-publication-art" aria-hidden="true"><span class="news-paper-mark">FSS <span>18</span></span><span class="news-paper-type">FRONTIERS IN SURGERY · 2025</span><span class="news-paper-title">The Forgotten<br>Spine Score</span><span class="news-paper-doi">10.3389/fsurg.2025.1547829</span></div>';
   }
   function newsCard(n){
@@ -283,7 +283,7 @@
         '<a class="news-back" href="#/news">← All FSS news</a>'+
         '<div class="news-meta"><time datetime="'+safe(n.date)+'">'+safe(n.when)+'</time><span>'+safe(n.type)+'</span></div>'+
         '<h1>'+safe(n.title)+'</h1><p class="news-intro">'+safe(n.intro)+'</p>'+
-        '<div class="news-article-media">'+newsVisual(n)+'</div>'+
+        '<div class="news-article-media">'+newsVisual(n,true)+'</div>'+
         (n.image?'<p class="news-caption">ISSLS 2024 Fellowship Awards Ceremony, Milan, Italy.</p>':'')+
         '<div class="news-article-copy">'+n.paragraphs.map(p=>'<p>'+safe(p)+'</p>').join('')+
         '<div class="news-actions"><a class="btn btn-primary" '+external(n.source)+'>'+safe(n.sourceLabel)+' ↗</a>'+
