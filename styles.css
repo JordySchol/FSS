@@ -778,8 +778,8 @@ h1 > .blue, h2 > .blue { display:inline-block; max-width:100%; vertical-align:ba
 :is(h1,h2,h3,h4,h5,h6) > :is(.heading-phrase,.blue){display:inline-block;max-width:100%;white-space:normal;vertical-align:baseline;overflow-wrap:normal}
 
 /* Footer identity: full-column logo, followed by name and description. */
-.footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-bottom:12px;width:100%}
-.footer-brand img{display:block;flex:none;width:100%;max-width:100%;height:auto;object-fit:contain}
+.footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:8px;width:100%}
+.footer-brand img{display:block;flex:none;width:clamp(100px,10vw,145px);max-width:100%;height:auto;object-fit:contain}
 .footer-brand strong{max-width:none;width:100%;font-size:20px;line-height:1.25}
 .footer-intro p{max-width:none;margin-top:0}
 
