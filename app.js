@@ -97,7 +97,7 @@
     if(!Array.isArray(item.languages)||!item.languages.length)return '';
     return `<div class="pub-languages" aria-label="Survey languages"><span class="pub-languages-label">Survey languages</span>
       ${item.languages.map(lang=>`<span class="pub-language" title="${safe(lang)} survey language"><span aria-hidden="true">${languageLabels[lang]?.flag||'🌐'}</span> ${safe(lang)}</span>`).join('')}
-      <span class="pub-language-note" title="${safe(item.languageContext||'')}">ⓘ</span></div>`;
+      ${item.languageContext?.trim()?`<details class="pub-language-note" style="cursor:auto;max-width:100%;font-size:12px"><summary style="cursor:pointer;color:var(--blue)">Language details</summary><p style="margin:6px 0 0;color:var(--muted)">${safe(item.languageContext)}</p></details>`:''}</div>`;
   }
   // SHARED HTML HELPERS: escape untrusted text and create common reusable page elements.
   function safe(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
