@@ -619,6 +619,7 @@
     }catch(err){literature.status='unavailable';}
     finally{
       clearTimeout(timeout);
+      if(location.hash==='#/citation-monitor')render();
       if((location.hash||'#/').startsWith('#/publications')){
         const target=$('#publication-results');
         if(target)target.innerHTML=publicationResults();
@@ -683,6 +684,13 @@
     ];
     return `<div class="award-photo"><img class="news-photo" src="${safe(n.image)}" alt="ISSLS 2024 award recipients, with interactive researcher labels" loading="lazy">${entries.map(([name,aff,url,left,width])=>`<div class="award-person" style="left:${left}%;width:${width}%"><button type="button" class="award-trigger" aria-label="${safe(name+' — '+aff)}" onclick="this.parentElement.classList.toggle('is-open')"></button><div class="award-tooltip"><strong>${safe(name)}</strong><span>${safe(aff)}</span>${url?`<a ${external(url)}>LinkedIn ↗</a>`:''}${name==='Jordy Schol'?'<a href="https://jordyschol.com/" target="_blank" rel="noopener noreferrer">Website ↗</a>':''}</div></div>`).join('')}</div><p class="award-caption">Hover or tap a researcher to see their name and affiliation (2024).</p>`;
   }
+  function citationDashboard(){
+    const rows=(literature.works||[]).map(normalizeCiting).sort((a,b)=>Number(b.year)-Number(a.year));
+    const coverage=literature.sourceCoverage||[];
+    const ready=['ok','partial'].includes(literature.status);
+    const venues=new Set(rows.map(w=>w.venue).filter(Boolean));
+    return `<section class="section-sm"><div class="container citation-dashboard"><h1>FSS citation monitor</h1><p>OpenAlex · ${safe(literature.lastUpdated?new Date(literature.lastUpdated).toLocaleString():'Not synchronized')} · ${safe(literature.status)}</p><div class="citation-kpis"><div><strong>${official.length}</strong>Official outputs</div><div><strong>${ready?rows.length:'—'}</strong>Unique citing works loaded</div><div><strong>${ready?venues.size:'—'}</strong>Publication venues</div></div><h2>Citations by FSS publication</h2><div class="citation-table-wrap"><table><thead><tr><th>Publication</th><th>Year</th><th>Citing works loaded</th></tr></thead><tbody>${official.map(w=>`<tr><td><a ${external(w.url)}>${safe(w.title)}</a></td><td>${safe(w.year)}</td><td>${coverage.find(c=>c.id===w.id)?.indexed?rows.filter(r=>r.citesOfficial.includes(w.id)).length:'Not indexed / unknown'}</td></tr>`).join('')}</tbody></table></div><h2>Who is citing us?</h2><div class="citation-table-wrap"><table><thead><tr><th>Year</th><th>Citing publication</th><th>Authors</th><th>Journal / venue</th><th>FSS source cited</th></tr></thead><tbody>${rows.map(w=>`<tr><td>${safe(w.year)}</td><td>${w.doi?`<a ${external('https://doi.org/'+w.doi)}>${safe(w.title)}</a>`:safe(w.title)}</td><td>${safe(w.authors||'Not available')}</td><td>${safe(w.venue||'Not available')}</td><td>${safe(w.citesOfficial.map(id=>official.find(o=>o.id===id)?.kind||id).join('; ')||'Not specified')}</td></tr>`).join('')||'<tr><td colspan="5">No citation records loaded.</td></tr>'}</tbody></table></div><p class="metric-note">Counts reflect loaded, deduplicated external citing records, not lifetime citation totals. Official FSS outputs are excluded from the citing list. ${literature.truncated?'The source results are truncated. ':''}OpenAlex coverage may be incomplete, particularly for conference abstracts. Author lists may be abbreviated. Journal or venue is not author geography. This unlisted page is public to anyone with its URL.</p></div></section>`;
+  }
   function render(){
     const path=(location.hash.slice(1)||'/').replace(/\/+$/,'')||'/';
     const [route,sub] = path.replace(/^\//,'').split('/');
@@ -691,6 +699,7 @@
     else if(route==='concept')html=concept();
     else if(route==='questionnaires')html=questionnaires();
     else if(route==='publications')html=publications();
+    else if(route==='citation-monitor')html=citationDashboard();
     else if(route==='privacy')html=privacyPage();
     else if(route==='news')html=newsPage(sub);
     else if(route==='team')html=sub?profile(sub):team();
@@ -735,6 +744,7 @@
     document.documentElement.lang=route==='survey'?state.locale:'en';
     document.title=(path==='/'?'Forgotten Spine Score':route.charAt(0).toUpperCase()+route.slice(1)+' | Forgotten Spine Score');
     if(route==='publications'){loadBadges();tryLiveCitations();}
+    if(route==='citation-monitor')tryLiveCitations();
     window.scrollTo({top:0,behavior:'auto'});
   }
   // INTERACTION HANDLERS: buttons, internal navigation, survey choices and exports.
