@@ -181,7 +181,7 @@
       ['🇹🇭','Thailand','Thai','Translation & cultural adaptation'],
       ['🇰🇷','South Korea','Korean','Translation & cultural adaptation'],
       ['🇩🇪 🇦🇹','Germany & Austria','German','Translation & cultural adaptation'],
-      ['🌐','International','English','Validation of the original version']
+      ['🇦🇺 🇺🇸 🇬🇧','Australia, USA & UK (anticipated)','English','Validation of the original version']
     ];
     return `<section class="section section-soft" id="international-projects"><div class="container"><div class="heading-row"><div>${labelTop('International collaboration')}<h2>Expanding the <span class="blue">FSS worldwide.</span></h2></div><p>Through collaborations within the AO Spine Knowledge Forum network, international research groups are working on new language adaptations and validation of the original English questionnaire.</p></div><div class="pub-list">${projects.map(([flag,region,language,activity])=>`<article class="pub-card"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span aria-hidden="true" style="font-size:25px;min-width:68px">${flag}</span><div style="flex:1;min-width:145px"><span class="small muted">${safe(region)}</span><h3 style="margin:4px 0;font-size:21px">${safe(language)}</h3><span class="small muted">${safe(activity)}</span></div><span class="tag">In progress</span></div></article>`).join('')}</div><p class="society-note">These projects are ongoing. New language versions are not yet listed as available or validated; further details will be added as the projects progress.</p></div></section>`;
   }
