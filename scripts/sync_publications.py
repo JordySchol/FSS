@@ -212,6 +212,19 @@ def main() -> int:
     temporary = OUTPUT.with_suffix('.tmp')
     temporary.write_text(content, encoding='utf-8')
     temporary.replace(OUTPUT)
+    if os.environ.get('FSS_WEEKLY_SNAPSHOT') == '1':
+        history_path = ROOT / 'data' / 'citation-history.js'
+        prefix = 'window.FSS_CITATION_HISTORY = '
+        history = json.loads(history_path.read_text(encoding='utf-8').strip()[len(prefix):].rstrip(';')) if history_path.exists() else []
+        from datetime import timedelta
+        local = datetime.now(timezone(timedelta(hours=9)))
+        friday = (local.date() - timedelta(days=(local.weekday()-4)%7)).isoformat()
+        snapshot = {'date': friday, 'capturedAt': payload['lastUpdated'], 'unique': len(result),
+                    'counts': {sid: sum(sid in w['citesOfficial'] for w in result) if sid in resolved else None for sid in payload['sourceIds']},
+                    'partial': payload['status'] != 'ok'}
+        history = [h for h in history if h['date'] != friday] + [snapshot]
+        history.sort(key=lambda h: h['date'])
+        history_path.write_text(prefix + json.dumps(history, ensure_ascii=False, indent=2) + ';\n', encoding='utf-8')
     print(f'Updated {OUTPUT}: {len(result)} unique citing works across {len(resolved)}/{len(sources)} sources (mode: {payload["syncMode"]})')
     if unresolved:
         print('Source coverage incomplete:', ', '.join(s['id'] for s in unresolved))
