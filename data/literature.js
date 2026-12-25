@@ -31,7 +31,7 @@ window.FSS_LITERATURE = {
       "note": "Not found in OpenAlex by DOI or exact title and year"
     }
   ],
-  "lastUpdated": "2026-12-24T10:14:40.358013+00:00",
+  "lastUpdated": "2026-12-25T10:24:10.827234+00:00",
   "status": "partial",
   "syncMode": "keyless_first_page",
   "totalReported": 2,
@@ -40,6 +40,28 @@ window.FSS_LITERATURE = {
     {
       "title": "The Forgotten Joint and Forgotten Spine: Recalibrating Success around the Patient’s Experience",
       "authors": "Sathish Muthu, Dhibin Vikash Kolarpatti Ponnusamy, Vibhu Krishnan Viswanathan, Ashok Kumar Shyam",
+      "authorDetails": [
+        {
+          "id": "https://openalex.org/A5038989817",
+          "name": "Sathish Muthu"
+        },
+        {
+          "id": "https://openalex.org/A5125576121",
+          "name": "Dhibin Vikash Kolarpatti Ponnusamy"
+        },
+        {
+          "id": "https://openalex.org/A5090950279",
+          "name": "Vibhu Krishnan Viswanathan"
+        },
+        {
+          "id": "https://openalex.org/A5049768234",
+          "name": "Ashok Kumar Shyam"
+        }
+      ],
+      "countries": [
+        "IN",
+        "US"
+      ],
       "year": 2026,
       "publication_date": "2026-08-01",
       "venue": "Journal of Orthopaedic Case Reports",
@@ -48,11 +70,38 @@ window.FSS_LITERATURE = {
       "openalex_id": "https://openalex.org/W7201848990",
       "citesOfficial": [
         "protocol-2025"
-      ]
+      ],
+      "firstDetectedAt": ""
     },
     {
       "title": "The Effectiveness of Currently Recommended Questionnaires in Identifying Scoliosis Among Chronic Back Pain Patients: A Cross-Sectional Study",
       "authors": "Fabio Zaina, Tito Bassani, René Marten Castelein, Carmelo Pulici, Stefano Négrini",
+      "authorDetails": [
+        {
+          "id": "https://openalex.org/A5040523916",
+          "name": "Fabio Zaina"
+        },
+        {
+          "id": "https://openalex.org/A5044177381",
+          "name": "Tito Bassani"
+        },
+        {
+          "id": "https://openalex.org/A5013854249",
+          "name": "René Marten Castelein"
+        },
+        {
+          "id": "https://openalex.org/A5041860552",
+          "name": "Carmelo Pulici"
+        },
+        {
+          "id": "https://openalex.org/A5014533119",
+          "name": "Stefano Négrini"
+        }
+      ],
+      "countries": [
+        "IT",
+        "NL"
+      ],
       "year": 2025,
       "publication_date": "2025-12-05",
       "venue": "Healthcare",
@@ -61,7 +110,12 @@ window.FSS_LITERATURE = {
       "openalex_id": "https://openalex.org/W4417048636",
       "citesOfficial": [
         "protocol-2025"
-      ]
+      ],
+      "firstDetectedAt": ""
     }
-  ]
+  ],
+  "firstSeen": {
+    "10.13107/jocr.2026.v16.i08.7764": "",
+    "10.3390/healthcare13243196": ""
+  }
 };
