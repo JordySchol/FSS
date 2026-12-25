@@ -774,3 +774,5 @@ h1,h2,h3,.pub-main h3,.news-card h3,.profile-info p,.pub-meta{
 
 /* Keep contrasting heading phrases together whenever space permits. */
 h1 > .blue, h2 > .blue { display:inline-block; max-width:100%; vertical-align:baseline; white-space:normal; }
+
+:is(h1,h2,h3,h4,h5,h6) > :is(.heading-phrase,.blue){display:inline-block;max-width:100%;white-space:normal;vertical-align:baseline;overflow-wrap:normal}
