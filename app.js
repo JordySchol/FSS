@@ -570,6 +570,17 @@
     refresh();
   }
   // ROUTER: decides which page to draw from the #/ URL and restarts relevant animations.
+  function linkJordyMentions(root){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    for(const node of nodes){
+      if(!node.nodeValue.includes('Jordy Schol')||node.parentElement.closest('a,button,select,option,textarea,script,style,label'))continue;
+      const parts=node.nodeValue.split('Jordy Schol'),fragment=document.createDocumentFragment();
+      parts.forEach((part,i)=>{if(i){const a=document.createElement('a');a.href='https://jordyschol.com/';a.target='_blank';a.rel='noopener noreferrer';a.className='jordy-name-link';a.textContent='Jordy Schol';fragment.append(a);}fragment.append(document.createTextNode(part));});
+      node.replaceWith(fragment);
+    }
+    root.querySelectorAll('.person-card-main').forEach(a=>{const h=a.querySelector('h3');if(h?.textContent.trim()==='Jordy Schol'){a.href='https://jordyschol.com/';a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Visit Jordy Schol’s website');}});
+  }
   function render(){
     const path=(location.hash.slice(1)||'/').replace(/\/+$/,'')||'/';
     const [route,sub] = path.replace(/^\//,'').split('/');
@@ -586,6 +597,7 @@
     else {html=notFound();active='';}
     if(window.FSSMotion) window.FSSMotion.unmount();
     app.innerHTML=html;
+    linkJordyMentions(app);
     if(path==='/' && window.FSSMotion) window.FSSMotion.mount();
     document.querySelectorAll('[data-nav]').forEach(a=>{const selected=a.dataset.nav===active; a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     $('#primary-nav').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');
