@@ -584,10 +584,10 @@
   function awardPhoto(n){
     const entries=[
       ['Prof. Gianluca Vadalà','Campus Bio-Medico University of Rome, Italy',people.find(p=>p.id==='gianluca-vadala')?.linkedin,0,17],
-      ['Dr. Clara Ruiz-Fernández','Tokai University, Japan · IDIS, Spain','https://www.linkedin.com/in/clara-ruiz-fern%C3%A1ndez-68953b196/',17,10],
+      ['Dr. Clara Ruiz-Fernández','Tokai University, Japan','https://www.linkedin.com/in/clara-ruiz-fern%C3%A1ndez-68953b196/',17,10],
       ['Dr. Luca Ambrosio','Campus Bio-Medico University of Rome, Italy · Tokai University, Japan',people.find(p=>p.id==='luca-ambrosio')?.linkedin,27,15],
       ['Prof. Daisuke Sakai','Tokai University School of Medicine, Japan',people.find(p=>p.id==='daisuke-sakai')?.linkedin,42,14],
-      ['Dr. Shota Tamagawa','Juntendo University, Japan · Tokai University, Japan','https://www.linkedin.com/in/shota-tamagawa-b96885355/',56,16],
+      ['Dr. Shota Tamagawa','Juntendo University, Japan','https://www.linkedin.com/in/shota-tamagawa-b96885355/',56,16],
       ['Jordy Schol','Tokai University School of Medicine, Japan',people.find(p=>p.id==='jordy-schol')?.linkedin,72,16],
       ['Hazuki Soma','Tokai University School of Medicine, Japan','',88,12]
     ];
