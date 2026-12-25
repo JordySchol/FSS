@@ -426,7 +426,7 @@
       ],
       [
         "Can I modify the questionnaire or use it electronically?",
-        "Electronic administration may be appropriate for research, provided the original wording, response options and instructions are preserved. Changes to items or response formats may affect measurement properties. Please contact us before adapting the instrument or developing a modified version.",
+        "Electronic administration may be appropriate for research, provided the original wording, response options and instructions are preserved. Changes to the questionnaire content, response format or mode of administration may affect its measurement properties, and additional validation may be required to establish equivalence with the original instrument. Please feel free to contact us if you wish to discuss a proposed adaptation, electronic implementation or validation study. We would be happy to provide guidance.",
         "contact",
         "Contact the FSS team"
       ],
