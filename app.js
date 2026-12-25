@@ -387,18 +387,106 @@
   function profile(id){const p=people.find(person=>person.id===id);if(!p)return notFound();return `<section class="profile-hero"><div class="container"><p><a href="#/team" class="small" style="color:var(--blue);font-weight:800">← Back to the team</a></p><div class="profile-grid"><div class="profile-avatar" ${p.id==='luca-ambrosio'?'style="background:#fff"':''}><span>${safe(p.initials)}</span><img class="team-photo ${p.photoFlip?'team-photo-flip':''}" src="${safe(p.photo)}" alt="Portrait of ${safe(p.name)}" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:2;display:block;${p.photoFlip?'transform:scaleX(-1);':''}" onerror="this.remove()"></div><div><span class="role-tag">${safe(p.label)}</span><h1>${safe(p.name)}</h1><p class="profile-institution">${safe(p.institution)}</p><p>${safe(p.bio)}</p><div class="actions"><a class="btn btn-primary" ${external(p.link)}>View published FSS protocol ↗</a><a class="btn btn-ghost" href="${safe(p.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a class="btn btn-ghost" href="${safe(p.researchGate)}" target="_blank" rel="noopener noreferrer">ResearchGate ↗</a><a class="btn btn-ghost" href="#/team">Meet the full team →</a></div></div></div></div></section><section class="section"><div class="container profile-info"><div>${labelTop('Contribution to FSS')}<h2>People, science & patient outcomes.</h2><p class="lead">${safe(p.contribution)}</p><p>The first published FSS study protocol lists the four featured researchers within a broader multi-institutional author team. This page highlights their connection to the FSS, not a complete professional biography.</p></div><div>${labelTop('At a glance')}<div class="related-links" style="margin-top:20px"><a href="#/concept">About the FSS concept ↗</a><a href="#/publications">Explore the publications ↗</a><a href="#/questionnaires">Find the questionnaire ↗</a></div></div></div></section>`;}
   // FOR RESEARCHERS: scientific-use information and implementation cautions.
   function researcherFAQ(){
-    const items=[
-      ['Which questionnaire languages are available?','English, Italian and Japanese version 1.0 PDFs are available. English-language validation is ongoing. Check the published evidence for each language before use.'],
-      ['Can I use the FSS in my study?','Yes. The FSS is freely available for research use, and we encourage its inclusion in clinical and scientific studies. No prior permission or licensing fee is required for use of the questionnaire in your study. We simply ask that you cite the original FSS publication and, when using a translated version, the corresponding language-specific validation study, where available. Please select the appropriate questionnaire version for your study population and consider its validation status when interpreting and reporting results.'],
-      ['How should I cite the FSS?','Cite the original study protocol and any relevant language-specific validation publications.'],
-      ['Can I translate the FSS into another language?','Yes! We encourage the translation, cross-cultural adaptation and validation of the FSS across languages and populations. We welcome international collaborations and would be delighted to support your team throughout this process, from translation and cultural adaptation to psychometric validation. Please feel free to reach out to discuss your proposed project and coordinate with our international research network.'],
-      ['Can the online self-assessment be used for clinical decisions?','No. It is an educational self-assessment and does not provide a diagnosis or treatment recommendation.'],
-      ['How should I calculate an FSS score?','Request the applicable scoring and missing-response specification from the research team. The online exploratory index is not an official validated score.']
-    ];
-    return `<section class="section" id="researcher-faq"><div class="container"><div class="heading-row"><div>${labelTop('Research guidance')}<h2><span class="heading-phrase">Frequently asked</span> <span class="blue">questions.</span></h2></div></div><div class="pub-list">${items.map(([q,a])=>`<details class="pub-card"><summary style="cursor:pointer;font-weight:750;color:var(--ink)">${safe(q)}</summary><p style="margin:14px 0 0;color:var(--secondary)">${safe(a)}${q==='Can I translate the FSS into another language?'?' <a class="text-link" href="#/researchers" onclick="event.preventDefault();document.getElementById(\'contact-fss\').scrollIntoView({behavior:\'smooth\'});document.getElementById(\'contact-recipient\').focus({preventScroll:true})">Contact the FSS team ↗</a>':''}</p></details>`).join('')}</div></div></section>`;
+    const groups=[
+  [
+    "About the FSS",
+    [
+      [
+        "What is the Forgotten Spine Score?",
+        "The FSS is an 18-item patient-reported outcome measure developed to assess how frequently patients become aware of their operated spine during everyday life after lumbar fusion. It complements conventional measures of pain, disability and quality of life by focusing on the patient's awareness of the spine."
+      ],
+      [
+        "Who is the FSS intended for?",
+        "The original FSS was developed for patients following lumbar spine fusion surgery. Use in other spinal conditions, procedures or populations should be considered exploratory until appropriate evidence is available."
+      ],
+      [
+        "How long does it take to complete?",
+        "The questionnaire contains 18 items with a recurring question format and consistent response options. Completion generally takes only a few minutes. Patients should answer independently based on their own experience."
+      ]
+    ]
+  ],
+  [
+    "Questionnaires and research use",
+    [
+      [
+        "Which questionnaire languages are available?",
+        "Official version 1.0 PDFs are available in English, Italian and Japanese. English-language validation is ongoing. Additional translations and cultural adaptations are being developed internationally. Availability of a questionnaire does not itself establish its validation status.",
+        "#/questionnaires",
+        "View questionnaires"
+      ],
+      [
+        "Can I use the FSS in my study?",
+        "Yes. The FSS is freely available for research use, and we encourage its inclusion in clinical and scientific studies. No prior permission or licensing fee is required for use of the questionnaire in your study. Please cite the original FSS publication and, when using a translated version, the corresponding language-specific validation study, where available. Select the appropriate version and consider its validation status when interpreting results."
+      ],
+      [
+        "How should I cite the FSS?",
+        "Please cite the original study protocol (Ambrosio et al., Frontiers in Surgery, 2025; DOI: 10.3389/fsurg.2025.1547829) and the relevant validation publication when available. Report the questionnaire language and version in your methods so that readers can identify the instrument used.",
+        "#/publications",
+        "Explore FSS publications"
+      ],
+      [
+        "Can I modify the questionnaire or use it electronically?",
+        "Electronic administration may be appropriate for research, provided the original wording, response options and instructions are preserved. Changes to items or response formats may affect measurement properties. Please contact us before adapting the instrument or developing a modified version.",
+        "contact",
+        "Contact the FSS team"
+      ],
+      [
+        "Can I use the FSS alongside other outcome measures?",
+        "Yes. The FSS can complement established measures of pain, disability, quality of life and patient satisfaction. It is not intended to replace these instruments automatically. Choose outcome measures that address your study objectives."
+      ]
+    ]
+  ],
+  [
+    "Scoring and interpretation",
+    [
+      [
+        "How should I calculate an FSS score?",
+        "Please request the applicable scoring specification from the research team, including guidance on missing or non-applicable responses. The online exploratory 0–100 index is not an official validated score and should not be substituted for the research scoring methodology.",
+        "contact",
+        "Request scoring guidance"
+      ],
+      [
+        "How should I interpret changes in FSS scores?",
+        "Interpret changes in the context of the population, follow-up interval and available psychometric evidence. Do not assume that a particular change is clinically meaningful or apply diagnostic cutoffs without supporting validation evidence."
+      ],
+      [
+        "Can the online self-assessment be used for clinical decisions?",
+        "No. The public online assessment is educational and does not provide a diagnosis, treatment recommendation or validated clinical threshold. It may help patients reflect on their experience and discuss it with their healthcare team, but should not replace clinical assessment."
+      ],
+      [
+        "Does the online assessment store patient responses?",
+        "Responses remain in temporary browser memory and are not uploaded to a website database. Exports are handled on the user's device. Researchers collecting patient data should establish their own consent, ethics and secure data-management procedures."
+      ]
+    ]
+  ],
+  [
+    "International collaboration",
+    [
+      [
+        "Can I translate the FSS into another language?",
+        "Yes! We encourage translation, cross-cultural adaptation and validation of the FSS across languages and populations. We welcome international collaborations and would be delighted to support your team throughout this process, from translation and cultural adaptation to psychometric validation. Please reach out to discuss your proposed project and coordinate with our international research network.",
+        "contact",
+        "Contact the FSS team"
+      ],
+      [
+        "How should a new language version be validated?",
+        "A new language version should undergo a structured translation and cultural adaptation process, including assessment of conceptual equivalence and patient comprehension. Psychometric evaluation should address relevant measurement properties, such as reliability, validity and responsiveness, as appropriate to the study design. We welcome discussion of proposed protocols.",
+        "contact",
+        "Discuss a validation project"
+      ],
+      [
+        "How can I collaborate with the FSS research team?",
+        "We welcome inquiries from clinicians, researchers and international research groups interested in validation, clinical applications or further development of the FSS. Please introduce your team, intended population and proposed research objectives through our contact form.",
+        "contact",
+        "Get in touch"
+      ]
+    ]
+  ]
+];
+    return `<section class="section" id="researcher-faq"><div class="container"><div class="heading-row"><div>${labelTop('Research guidance')}<h2><span class="heading-phrase">Frequently asked</span> <span class="blue">questions.</span></h2></div></div><div class="faq-groups">${groups.map(([heading,items])=>`<div class="faq-group"><h3>${safe(heading)}</h3><div class="pub-list">${items.map(([q,a,url,label])=>`<details class="pub-card"><summary style="cursor:pointer;font-weight:750;color:var(--ink)">${safe(q)}</summary><p style="margin:14px 0 0;color:var(--secondary)">${safe(a)}</p>${url?`<p style="margin:12px 0 0"><a class="text-link" href="${url==='contact'?'#/researchers':safe(url)}" ${url==='contact'?'data-faq-contact':''}>${safe(label)} ↗</a></p>`:''}</details>`).join('')}</div></div>`).join('')}</div></div></section>`;
   }
-  function researchers(){return `${pageHero('For clinicians & researchers','Resources for <span class="blue">researchers.</span>','Questionnaires, citation guidance, permissions and international collaboration.')}
-   <section class="section"><div class="container"><div class="research-panel"><div class="content-card"><div class="feature-icon">↧</div><h3>Download official questionnaire files</h3><p>Use the developer-supplied English, Italian and Japanese PDFs. Check applicable permissions, versions and language-specific validation evidence before study implementation.</p><a href="#/questionnaires">Access the files ↗</a></div><div class="content-card"><div class="feature-icon">◎</div><h3>Cite the original FSS study</h3><p>Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. <em>Front Surg.</em> 2025;12:1547829.</p><a ${external(DOI_URL)}>DOI: ${DOI} ↗</a><div class="actions" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" data-citation-copy="${safe('Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. Front Surg. 2025;12:1547829. https://doi.org/'+DOI)}" aria-live="polite">Copy citation</button></div></div><div class="content-card"><div class="feature-icon">↗</div><h3>Follow the FSS literature</h3><p>Explore FSS research, conference abstracts and citing publications.</p><a href="#/publications">Open the publication library ↗</a></div><div class="content-card"><div class="feature-icon">＋</div><h3>Contribute a translation or study</h3><p>Translation requires conceptual equivalence and appropriate cultural adaptation. New translations and validation studies should be reviewed before being labeled official or validated.</p><a href="#/team">Find the FSS team ↗</a></div></div></div></section>
+  function researchers(){return `${pageHero('For clinicians & researchers','Resources for <span class="blue">researchers.</span>','Questionnaires, scoring guidance, citations and international collaboration.')}
+   <section class="section"><div class="container"><div class="research-panel"><div class="content-card"><div class="feature-icon">↧</div><h3>Download official questionnaire files</h3><p>Use the developer-supplied English, Italian and Japanese PDFs. Check questionnaire versions and language-specific validation evidence before study implementation.</p><a href="#/questionnaires">Access the files ↗</a></div><div class="content-card"><div class="feature-icon">◎</div><h3>Cite the original FSS study</h3><p>Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. <em>Front Surg.</em> 2025;12:1547829.</p><a ${external(DOI_URL)}>DOI: ${DOI} ↗</a><div class="actions" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" data-citation-copy="${safe('Ambrosio L, Schol J, et al. The forgotten spine score: study protocol for a novel patient-centered outcome measure in lumbar spine fusion surgery. Front Surg. 2025;12:1547829. https://doi.org/'+DOI)}" aria-live="polite">Copy citation</button></div></div><div class="content-card"><div class="feature-icon">↗</div><h3>Follow the FSS literature</h3><p>Explore FSS research, conference abstracts and citing publications.</p><a href="#/publications">Open the publication library ↗</a></div><div class="content-card"><div class="feature-icon">＋</div><h3>Contribute a translation or study</h3><p>Translation requires conceptual equivalence and appropriate cultural adaptation. New translations and validation studies should be reviewed before being labeled official or validated.</p><a href="#/team">Find the FSS team ↗</a></div></div></div></section>
    <section class="section-sm section-soft"><div class="container two-col"><div>${labelTop('Digital assessment policy')}<h2>Private by default.</h2><p>The public survey is a self-assessment. It does not transmit answers to a server, create identifiable patient records or provide clinical advice.</p><p>Research data collection requires a separate protocol, appropriate consent, ethics review, secure storage and an approved scoring specification.</p></div><div class="notice"><strong>Scoring safeguard:</strong> The online 0–100 result is an <em>exploratory index</em>, not a validated official FSS score. Contact the team for research scoring and missing-response guidance. No diagnostic thresholds are applied.</div></div></section>${researcherFAQ()}${contactBox('researchers')}`;}
   function privacyPage(){
     const status=metricsConsent==='accepted'?'Enabled':metricsConsent==='rejected'?'Disabled':'Not yet selected';
@@ -607,6 +695,7 @@
     else {html=notFound();active='';}
     if(window.FSSMotion) window.FSSMotion.unmount();
     app.innerHTML=html;
+    app.querySelectorAll('[data-faq-contact]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('contact-fss')?.scrollIntoView({behavior:'smooth'}); }));
     linkJordyMentions(app);
     if(path==='/' && window.FSSMotion) window.FSSMotion.mount();
     document.querySelectorAll('[data-nav]').forEach(a=>{const selected=a.dataset.nav===active; a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
