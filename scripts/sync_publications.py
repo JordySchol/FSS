@@ -222,6 +222,7 @@ def main() -> int:
         snapshot = {'date': friday, 'capturedAt': payload['lastUpdated'], 'unique': len(result),
                     'researchUnique': sum(any(sid != 'validation-abstract-2026' for sid in w['citesOfficial']) for w in result),
                     'counts': {sid: sum(sid in w['citesOfficial'] for w in result) if sid in resolved else None for sid in payload['sourceIds']},
+                    'workKeys': [w['doi'].lower() or w['openalex_id'].rsplit('/', 1)[-1] for w in result],
                     'partial': payload['status'] != 'ok'}
         history = [h for h in history if h['date'] != friday] + [snapshot]
         history.sort(key=lambda h: h['date'])
