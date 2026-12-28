@@ -31,7 +31,7 @@ window.FSS_LITERATURE = {
       "note": "Not found in OpenAlex by DOI or exact title and year"
     }
   ],
-  "lastUpdated": "2026-12-27T10:11:22.811406+00:00",
+  "lastUpdated": "2026-12-28T11:19:07.066864+00:00",
   "status": "partial",
   "syncMode": "keyless_first_page",
   "totalReported": 2,
